@@ -97,7 +97,8 @@ def main():
     wb = openpyxl.load_workbook(sys.argv[1], data_only=True)
     weeks = []
     for ws in wb.worksheets:
-        if "programma" not in ws.title.lower():
+        # fogli settimana: "Programma ...", oppure con il nome dei mesi (es. "Novembre-Dicembre"); salto 01/03/04/05
+        if re.match(r"^\s*\d", ws.title) and "programma" not in ws.title.lower():
             continue
         rows = [list(r) for r in ws.iter_rows(values_only=True)]
         label, note = None, ""
