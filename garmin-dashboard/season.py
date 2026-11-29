@@ -621,7 +621,7 @@ def special(d, s, rp):
     if iso == "2026-12-10":
         return [x for x in s if x["sport"] != "run"] + [dict(bike_z2(d, 60, "19:00"), alts=["20:30"])]
     if iso == "2026-12-11":
-        return s + [run_easy(d, 30, 0, "18:45")]
+        return s + [run_easy(d, 30, 0, "19:00")]
     if iso == "2027-02-18":  # il ritmo mezza della settimana va al giovedì sera
         return [x for x in s if x["sport"] != "run"] + [road_tempo(d, 2, 4, rp["HM"] + 2, 120, title="Corsa · ritmo mezza su strada")]
     if iso == "2027-02-20":  # sabato: bici lunga, domenica duathlon
