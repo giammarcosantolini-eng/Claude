@@ -614,6 +614,14 @@ def special(d, s, rp):
         return [rest("Giornata piena di impegni: riposo.")]
     if iso == "2026-12-04":  # si lavora e la sera c'è l'aereo: solo il nuoto di fondo prima del lavoro
         return [dict(swim_end(d, 3000), alts=["05:45"])]
+    if iso == "2026-12-09":  # la sera c'è un impegno di lavoro: ripetute su strada la mattina, bici a giovedì sera
+        t = track(d + dt.timedelta(days=1), 6, 800, rp["I"] - 2, rp["I"] + 4, 120)
+        return [dict(t, start="06:00", alts=["06:15"], steps=[
+            "Su strada prima del lavoro (la sera c'è un impegno): tratto piatto e illuminato, giro automatico ogni 800 m"] + t["steps"][1:])]
+    if iso == "2026-12-10":
+        return [x for x in s if x["sport"] != "run"] + [dict(bike_z2(d, 60, "19:00"), alts=["20:30"])]
+    if iso == "2026-12-11":
+        return s + [run_easy(d, 30, 0, "18:45")]
     if iso == "2027-02-18":  # il ritmo mezza della settimana va al giovedì sera
         return [x for x in s if x["sport"] != "run"] + [road_tempo(d, 2, 4, rp["HM"] + 2, 120, title="Corsa · ritmo mezza su strada")]
     if iso == "2027-02-20":  # sabato: bici lunga, domenica duathlon
