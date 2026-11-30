@@ -264,6 +264,9 @@ def main():
         done_by_day = {}
         for a in A:
             done_by_day.setdefault(a["day"].isoformat(), []).append(a)
+        # sedute registrate a mano (es. bici della palestra non collegata a Garmin)
+        for m in read_json(os.path.join(DATA, "coach", "manual.json"), []) or []:
+            done_by_day.setdefault(m["date"], []).append({"sport": m["sport"], "km": m.get("km", 0), "sec": m.get("sec", 0), "hr": m.get("hr")})
         nut = read_json(os.path.join(DATA, "coach", "nutrition.json"), {}) or {}
         DUR = {"N1": 70, "N2": 75, "N3": 70, "C1": 50, "C2": 60, "C3": 65, "C4": 50, "C5": 50,
                "B1": 55, "B2": 55, "B3": 180, "Upper": 60, "Lower": 60}
