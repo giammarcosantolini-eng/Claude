@@ -460,22 +460,22 @@ def week_days(ws, typ, k):
         elif typ == "base":
             s = [[swim_css(d, k), run_easy(d, [45, 45, 50, 50][k], 6)],
                  [gym(d, "Upper"), bike_q(d, [3, 3, 2, 3][k], [12, 15, 20, 15][k], .88, .92, 5, "sweet spot")],
-                 [bike_z2(d, 60), track(d, *[(6, 800, rp["I"] - 2, rp["I"] + 4, 120), (5, 1000, rp["I"], rp["I"] + 6, 150),
+                 [bike_z2(d, [60, 60, 75, 75][k]), track(d, *[(6, 800, rp["I"] - 2, rp["I"] + 4, 120), (5, 1000, rp["I"], rp["I"] + 6, 150),
                                              (8, 600, rp["I"] - 6, rp["I"], 90), (6, 1000, rp["I"], rp["I"] + 5, 120)][k])],
                  [swim_end(d, [3200, 3400, 3500, 3500][k]), run_easy(d, [30, 35, 40, 45][k])],
-                 [gym(d, "Lower")],
-                 [bike_long(d, [135, 150, 165, 180][k], [None, "2 x 15' a %s (80-85%% FTP)" % W(d, .8, .85), "3 x 15' a %s (80-85%% FTP)" % W(d, .8, .85),
+                 [gym(d, "Lower")] + ([bike_z2(d, [0, 45, 60, 75][k], "19:00", drills=False)] if k else []),
+                 [bike_long(d, [135, 150, 180, 195][k], [None, "2 x 15' a %s (80-85%% FTP)" % W(d, .8, .85), "3 x 15' a %s (80-85%% FTP)" % W(d, .8, .85),
                                                        "3 x 20' a %s (80-85%% FTP)" % W(d, .8, .85)][k], brick=15)],
                  [long_run(d, [15, 16, 17, 18][k]), swim_easy(d, "17:00", 2500)]][i]
         elif typ == "rec":
             s = [[swim_easy(d, "06:30", 2400)], [bike_z2(d, 45, "19:00", drills=False)],
-                 [run_easy(d, 35, 6)], [swim_end(d, 2500)], [rest()],
-                 [bike_long(d, 90, None)], [long_run(d, 10), swim_easy(d)]][i]
+                 [bike_z2(d, 60, "06:15", drills=False), run_easy(d, 35, 6)], [swim_end(d, 2500)], [rest()],
+                 [bike_long(d, 105, None)], [long_run(d, 10), swim_easy(d)]][i]
         elif typ == "b10":
             s = [[swim_css(d, 0, "build"), run_easy(d, 45, 6)],
                  [gym(d, "Upper"), bike_q(d, 4, 8, .98, 1.02, 4, "soglia")],
                  [bike_z2(d, 60, "08:00"), dict(track(d, 3, 2000, rp["K10"] + 2, rp["K10"] + 5, 150, note="Oggi è festivo: pista aperta 10:00-15:00"), start="10:30", ok=True)],
-                 [swim_end(d, 3200)], [gym(d, "Lower")],
+                 [swim_end(d, 3200)], [gym(d, "Lower"), bike_z2(d, 60, "19:00", drills=False)],
                  [bike_long(d, 150, "3 x 12' a %s (80-85%% FTP)" % W(d, .8, .85), brick=15, brick_pace=(290, 295))],
                  [long_run(d, 17, "Ultimi 3 km a %s/km (soglia)" % P(rp["T"])), swim_easy(d)]][i]
         elif typ == "t10":
@@ -497,15 +497,16 @@ def week_days(ws, typ, k):
                    track(d, 2, 3000, rp["HM"], rp["HM"] + 4, 120, title="Pista · ritmo mezza")][k]
             s = [[swim_css(d, k, "build"), rest("Riposo: ieri gara.") if k == 0 else run_easy(d, 45, 6)],
                  [gym(d, "Upper"), bike_q(d, [3, 3, 2][k], [10, 12, 20][k], [1.0, .98, .95][k], [1.03, 1.01, .98][k], [5, 5, 6][k], "soglia")],
-                 [ftp_test(d)] if k == 1 else [bike_z2(d, 60), wed],
-                 [swim_end(d, 3500), road_tempo(d, 4, 1.6, rp["T"], 60) if k == 1 else run_easy(d, 35)], [gym(d, "Lower")],
-                 [bike_long(d, [165, 180, 195][k], ["3 x 15'", "3 x 20'", "2 x 30'"][k] + " a %s (80-85%% FTP)" % W(d, .8, .85), brick=20, brick_pace=(295, 300))],
+                 [ftp_test(d)] if k == 1 else [bike_z2(d, 75), wed],
+                 [swim_end(d, 3500), road_tempo(d, 4, 1.6, rp["T"], 60) if k == 1 else run_easy(d, 35)],
+                 [gym(d, "Lower"), bike_z2(d, [60, 60, 75][k], "19:00", drills=False)],
+                 [bike_long(d, [180, 195, 210][k], ["3 x 15'", "3 x 20'", "2 x 30'"][k] + " a %s (80-85%% FTP)" % W(d, .8, .85), brick=20, brick_pace=(295, 300))],
                  [long_run(d, [18, 20, 21][k], tails[k] % P(rp["HM"] + 3)), swim_easy(d)]][i]
         elif typ == "shm":
             s = [[swim_css(d, 0, "build"), run_easy(d, 45, 6)],
                  [gym(d, "Upper"), bike_q(d, 2, 20, .95, .98, 6, "soglia")],
                  [bike_z2(d, 60), track(d, 2, 3000, rp["HM"] - 2, rp["HM"] + 2, 120, title="Pista · ritmo mezza")],
-                 [swim_end(d, 3500), run_easy(d, 40)], [gym(d, "Lower", light=True)],
+                 [swim_end(d, 3500), run_easy(d, 40)], [gym(d, "Lower", light=True), bike_z2(d, 60, "19:00", drills=False)],
                  [bike_long(d, 180, "2 x 30' a %s (78-82%% FTP)" % W(d, .78, .82))],
                  [long_run(d, 18, "Dal km 6 al km 16: 10 km a %s/km (ritmo mezza)" % P(rp["HM"] + 2)), swim_easy(d)]][i]
         elif typ == "thm":
@@ -521,13 +522,13 @@ def week_days(ws, typ, k):
                      km=21.1, fuel="Colazione 3 ore prima. Gel con sodio 15' prima del via, poi gel al km 7 e al km 14 (quello con caffeina al 14). Frullato venerdì e sabato.", key=True)]][i]
         elif typ == "rechm":
             s = [[rest("Riposo: ieri mezza maratona.")], [bike_z2(d, 45, "19:00", drills=False)],
-                 [swim_easy(d, "06:30", 2500), run_easy(d, 30)], [swim_end(d, 2500)], [rest()],
+                 [swim_easy(d, "06:30", 2500), run_easy(d, 30)], [swim_end(d, 2500)], [bike_z2(d, 45, "19:00", drills=False)],
                  [bike_long(d, 120, None)], [long_run(d, 12), swim_easy(d)]][i]
         elif typ in ("spec",):
-            sat = [bike_long(d, 210, "2 x 45' a %s (78-82%% FTP, ritmo gara)" % W(d, .78, .82), brick=20),
-                   bike_long(d, 240, "3 x 30' a %s (80%% FTP)" % W(d, .78, .82), brick=30),
+            sat = [bike_long(d, 225, "2 x 45' a %s (78-82%% FTP, ritmo gara)" % W(d, .78, .82), brick=20),
+                   bike_long(d, 270, "3 x 30' a %s (80%% FTP)" % W(d, .78, .82), brick=30),
                    bike_long(d, 175, "SIMULAZIONE: 90 km a %s (75-80%% FTP) con alimentazione da gara" % W(d, .75, .8), brick=50),
-                   bike_long(d, 270, "3 x 40' a %s (78-82%% FTP)" % W(d, .78, .82), brick=30)][k]
+                   bike_long(d, 285, "3 x 40' a %s (78-82%% FTP)" % W(d, .78, .82), brick=30)][k]
             if k == 2:
                 sat["title"] = "Simulazione gara: bici 90 km + corsa 10 km"
                 sat["fuel"] = "Come in gara: 80-90 g di carboidrati l'ora in bici (2 gel l'ora + 1 Carbo Bar nella prima ora), 1 Electrolytes Boost l'ora; in corsa 1 gel ogni 25'. Frullato a colazione."
@@ -535,10 +536,10 @@ def week_days(ws, typ, k):
                    long_run(d, 19), long_run(d, 12, None), long_run(d, 20, "Ultimi 6 km a %s/km" % P(rp["HM"] + 14))][k]
             s = [[swim_css(d, k, "spec"), run_easy(d, 45, 6) if k != 3 else run_easy(d, 40, 6)],
                  [gym_maint(d), bike_q(d, [3, 2, 3, 2][k], [20, 30, 25, 40][k], .8, .85, 5, "ritmo gara")],
-                 [bike_z2(d, [75, 90, 90, 90][k]), track(d, *[(6, 1000, rp["K10"] - 5, rp["K10"], 90), (5, 1200, rp["K10"] - 2, rp["K10"] + 2, 90),
+                 [bike_z2(d, [90, 105, 90, 105][k]), track(d, *[(6, 1000, rp["K10"] - 5, rp["K10"], 90), (5, 1200, rp["K10"] - 2, rp["K10"] + 2, 90),
                                              (7, 800, rp["I"] - 2, rp["I"] + 3, 90), (6, 1000, rp["K10"] - 5, rp["K10"], 90)][k], title="Pista · velocità")],
                  [swim_end(d, [3500, 3800, 3800, 4000][k], "Ultimi 1.900 m continui a ritmo gara %s" % sw(d, "RACE") if k in (2, 3) else ""), run_easy(d, [40, 45, 50, 50][k])],
-                 [swim_easy(d, "06:00", 2200)] + ([bike_z2(d, 45, "19:00", drills=False)] if k else []),
+                 [swim_easy(d, "06:00", 2200), bike_z2(d, [60, 75, 45, 90][k], "19:00", drills=False)],
                  [sat], [sun]][i]
         elif typ == "recftp":
             s = [[swim_easy(d, "08:00", 2500), run_easy(d, 35, 6, "10:30")],  # Pasquetta
