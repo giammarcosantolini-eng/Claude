@@ -289,7 +289,7 @@ if (D.coach){
 
 /* ---------------- tappe ---------------- */
 $("tests").innerHTML = D.tests.map(t=>{
-  const dl = daysTo(t.date), est = D.now.best5k ? riegel(D.now.best5k,5,t.km) : null;
+  const dl = daysTo(t.date), est = D.now.ref10k ? riegel(D.now.ref10k,10,t.km) : (D.now.best5k ? riegel(D.now.best5k,5,t.km) : null);
   let st = chip("neutral","Serve un 5 km recente per la stima");
   if (est){ const diff = (est - t.target)/t.km;
     st = diff<=0 ? chip("good","In linea con l'obiettivo")

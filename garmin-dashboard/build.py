@@ -213,6 +213,11 @@ def main():
         "swim_pace": ss / (sk * 10) if sk else None,   # sec/100 m
         "best5k": best5,
     }
+    # stima dei 10 km: la migliore tra il 5 km (Riegel) e le corse/gare tra 8 e 12 km delle ultime 8 settimane
+    cand = [best5 * 2 ** 1.06] if best5 else []
+    cand += [a["mov"] * (10 / a["km"]) ** 1.06 for a in A
+             if a["sport"] == "run" and a["day"] >= eight and 8 <= a["km"] <= 12 and a["mov"] and a["mov"] / a["km"] < 270]
+    now["ref10k"] = min(cand) if cand else None
 
     # ---------------------------------------------------- record
     def top(sport, key, rev=True, cond=lambda a: True):
@@ -474,7 +479,7 @@ def main():
             b5 = now["best5k"]
             p5 = b5 / 5 if b5 else at_hr(170)
             hm = (b5 * (21.0975 / 5) ** 1.06) / 21.0975 if b5 else at_hr(165)
-            k10 = (b5 * 2 ** 1.06) / 10 if b5 else at_hr(170)
+            k10 = now["ref10k"] / 10 if now.get("ref10k") else ((b5 * 2 ** 1.06) / 10 if b5 else at_hr(170))
             g10 = TESTS[0]["target"] / TESTS[0]["km"]
             g5 = TESTS[0]["target"] * (5 / 10) ** 1.06 / 5
             ghm = TESTS[1]["target"] / TESTS[1]["km"]
