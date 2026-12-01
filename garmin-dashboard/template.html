@@ -47,6 +47,8 @@ section{display:grid;gap:14px}
 .count{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .count b{font:800 clamp(56px,14vw,96px)/.9 var(--f-display);color:var(--accent);letter-spacing:-.03em}
 .count span{font:600 18px var(--f-display);color:var(--ink2)}
+.count.weeks{margin-top:6px}
+.count.weeks b{font-size:clamp(32px,8vw,52px)}
 .meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--ink2);font-size:14px}
 .meta strong{color:var(--ink);font-weight:600}
 .season{height:8px;background:var(--grid);border-radius:99px;overflow:hidden;margin-top:6px}
@@ -143,6 +145,7 @@ footer{font-size:12.5px;color:var(--muted)}
     </div>
     <div>
       <div class="count"><b id="days"></b><span id="dlabel"></span></div>
+      <div class="count weeks"><b id="weeks"></b><span id="wlabel"></span></div>
       <div class="season"><i id="seasonbar" style="width:0"></i></div>
       <div class="season-l"><span id="s0"></span><span id="s1"></span></div>
     </div>
@@ -232,7 +235,9 @@ const G = D.goal, left = daysTo(G.date);
 $("gname").textContent = G.name;
 $("gdesc").innerHTML = `${dlabY(G.date)} · obiettivo <strong>sotto le ${G.target.replace(/:00$/,"")}</strong> · 1,9 km nuoto, 90 km bici, 21,1 km corsa`;
 $("days").textContent = left;
-$("dlabel").textContent = `giorni a Jesolo · ${Math.floor(left/7)} settimane`;
+$("dlabel").textContent = "giorni a Jesolo";
+$("weeks").textContent = Math.floor(left/7);
+$("wlabel").textContent = (Math.floor(left/7)==1?"settimana":"settimane") + (left%7? ` e ${left%7} ${left%7==1?"giorno":"giorni"}` : "");
 const t0 = pd(D.totals.first), t1 = pd(G.date), tn = pd(D.today);
 setTimeout(()=>{$("seasonbar").style.width = Math.min(100,Math.max(2,(tn-t0)/(t1-t0)*100)).toFixed(1)+"%";},50);
 $("s0").textContent = "Inizio: "+dlab(D.totals.first);
