@@ -18,7 +18,7 @@ GOAL = {
     "date": "2027-04-24",
     "target": "5:30:00",
     # una possibile ripartizione del tempo obiettivo (secondi)
-    "split": {"swim": 35 * 60, "t": 8 * 60, "bike": 173 * 60, "run": 114 * 60},
+    "split": {"swim": 35 * 60, "t": 17 * 60, "bike": 173 * 60, "run": 105 * 60},
     "dist": {"swim": 1.9, "bike": 90.0, "run": 21.1},
 }
 TESTS = [
