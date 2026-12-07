@@ -7,6 +7,7 @@ niente GPS, niente nome utente.
 import datetime as dt
 import json
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
@@ -254,6 +255,27 @@ def main():
     runmodel = None
     plan = read_json(os.path.join(DATA, "coach", "plan.json"))
     strength = read_json(os.path.join(DATA, "coach", "strength.json"), {}) or {}
+    # se il coach non ha mandato la settimana in corso, uso quella del piano Jesolo (season.html)
+    try:
+        ws_now = (today - dt.timedelta(days=today.weekday())).isoformat()
+        if plan is not None and not any(w["start"] == ws_now for w in plan.get("weeks", [])):
+            sh = open(os.path.join(HERE, "season.html"), encoding="utf-8").read()
+            sd = json.loads(re.search(r"const D=(\{.*?\});\n", sh, re.S).group(1))
+            sw = next((w for w in sd["weeks"] if w["start"] == ws_now), None)
+            if sw:
+                days_b = []
+                for d0 in sw["days"]:
+                    bl = []
+                    for x in d0["sessions"]:
+                        if not x.get("slot") or x.get("sport") in ("rest", "away"):
+                            continue
+                        name = ("Preparazione " + x["title"].split()[-1]) if x.get("sport") == "gym" else x["title"]
+                        bl.append({"start": x["slot"].split("–")[0].zfill(5), "slot": x["slot"], "text": name, "codes": [],
+                                   "detail": x.get("steps", []), "why": "Dal piano Jesolo: il coach non ha ancora mandato questa settimana.", "ok": True})
+                    days_b.append(bl)
+                plan["weeks"].append({"label": sw.get("label", ""), "start": ws_now, "note": "Settimana del piano Jesolo", "days": days_b})
+    except Exception as e:
+        print("Piano Jesolo non usato:", e)
     if plan:
         lib = dict(plan.get("library", {}))
         lib.update(strength)
