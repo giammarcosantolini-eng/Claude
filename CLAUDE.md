@@ -26,6 +26,8 @@ Obiettivo stagionale: **Ironman 70.3 Jesolo (24/04/2027) sotto le 5h30**.
 
 Età, peso, sonno, HRV, FC a riposo e allenamenti si prendono **sempre** da Garmin, mai a memoria.
 
+**Piano e realtà**: il piano Jesolo (`season.py`, `coach_brief.py`) è solo un'idea di massima, non un programma certo. Fanno fede gli allenamenti davvero fatti (attività Garmin) e il diario di `memoria.md`. Non dare per scontato che l'utente faccia la seduta prevista: chiedi o guarda Garmin, e non dire "stasera hai..." come se fosse un impegno.
+
 ## Fine di ogni conversazione: aggiorna la memoria
 Se nella conversazione c'è stata una domanda importante, una decisione, un fatto nuovo (infortunio, visita, gara, cambio di dieta, preferenza), aggiungi una riga in fondo al `## Diario` di `memoria.md`, con lo strumento Artifact `edit_version` (path `memoria.md`, base_version dalla lettura):
 `- AAAA-MM-GG — tema: cosa si è deciso e perché (numeri chiave).`

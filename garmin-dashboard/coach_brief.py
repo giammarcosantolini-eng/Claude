@@ -150,7 +150,7 @@ def main():
 
     # piano
     days = plan_days()
-    print("\n## Piano Jesolo, oggi e prossimi 3 giorni")
+    print("\n## Piano Jesolo (indicativo, non certo), oggi e prossimi 3 giorni")
     for i in range(4):
         d = (today + dt.timedelta(days=i)).isoformat()
         x = days.get(d)
