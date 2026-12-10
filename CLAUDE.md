@@ -21,7 +21,8 @@ Obiettivo stagionale: **Ironman 70.3 Jesolo (24/04/2027) sotto le 5h30**.
    - piano Jesolo https://claude.ai/artifact/E3WgQCPLhYWz112BCk55py: `backup/season_params.json` va in `data/coach/`;
    - dashboard https://claude.ai/artifact/6XZwLCgbYJscCyT5C41uuf: `backup/calendars.json` e `backup/multisport.json` vanno in `data/`, gli altri `backup/*.json` in `data/coach/`.
 3. Leggi la memoria del coach: artifact https://claude.ai/artifact/762nD7CiNsTYc9AZkGJACx, file `memoria.md` (profilo e diario) e, se la domanda riguarda il cibo, `dieta.md`.
-4. `python3 coach_brief.py` (opzionale l'argomento giorni, default 7): età e peso da Garmin, recupero con semaforo, allenamenti recenti, piano di oggi e dei prossimi 3 giorni, ultime decisioni del piano.
+4. `python3 calendar_sync.py` (sola lettura): scarica i calendari Google e Roma (link privati in `data/calendars.json`, mai stamparli) in `data/calendar/events.json`, da 7 giorni fa a 21 giorni avanti. Usa gli impegni per spostare le sedute e segnala i conflitti (visite, viaggi, partite, sport extra come il tennis).
+5. `python3 coach_brief.py` (opzionale l'argomento giorni, default 7): età e peso da Garmin, recupero con semaforo, allenamenti recenti, piano di oggi e dei prossimi 3 giorni, ultime decisioni del piano.
 
 Età, peso, sonno, HRV, FC a riposo e allenamenti si prendono **sempre** da Garmin, mai a memoria.
 

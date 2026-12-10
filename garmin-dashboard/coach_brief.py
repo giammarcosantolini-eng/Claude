@@ -162,6 +162,15 @@ def main():
             for st in q.get("steps", []):
                 print("    · %s" % st)
 
+    cal = (rj(os.path.join(DATA, "calendar", "events.json"), {}) or {}).get("events", [])
+    end = (today + dt.timedelta(days=7)).isoformat()
+    cal = sorted((e for e in cal if today.isoformat() <= e.get("start", "")[:10] <= end), key=lambda e: e["start"])
+    if cal:
+        print("\n## Impegni in calendario, prossimi 7 giorni")
+        for e in cal:
+            when = e["start"][5:10] + (" tutto il giorno" if e.get("allday") else " %s-%s" % (e["start"][11:16], e["end"][11:16]))
+            print("- %s: %s" % (when, e.get("title", "")))
+
     params = rj(os.path.join(DATA, "coach", "season_params.json"), {}) or {}
     st = params.get("storico", [])[-3:]
     if st:
