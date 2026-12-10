@@ -624,6 +624,10 @@ def special(d, s, rp):
                                                                   steps=["%d' facili a %s" % (c.get("min", 40), E(d))]
                                                                   + (["più %d allunghi" % c["allunghi"]] if c.get("allunghi") else [])
                                                                   + ([c["nota"]] if c.get("nota") else []))]
+        if ex.get("nota"):
+            out = [dict(x, steps=[ex["nota"]] + list(x.get("steps", []))) for x in out]
+        if not out and ex.get("riposo"):
+            out = [rest(ex["riposo"])]
         orari = ex.get("orari", {})
         return [dict(x, start=orari[x["sport"]], alts=[], ok=True) if x["sport"] in orari else x for x in out]
     if iso == "2027-02-18":  # il ritmo mezza della settimana va al giovedì sera
