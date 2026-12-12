@@ -624,6 +624,10 @@ def special(d, s, rp):
                                                                   steps=["%d' facili a %s" % (c.get("min", 40), E(d))]
                                                                   + (["più %d allunghi" % c["allunghi"]] if c.get("allunghi") else [])
                                                                   + ([c["nota"]] if c.get("nota") else []))]
+        if ex.get("bici_facile"):
+            c = ex["bici_facile"]
+            out = out + [dict(bike_z2(d, c.get("min", 30), c.get("ora", "19:00"), drills=False), alts=[], ok=True,
+                              steps=[c.get("testo", "%d' facili" % c.get("min", 30))])]
         if ex.get("nota"):
             out = [dict(x, steps=[ex["nota"]] + list(x.get("steps", []))) for x in out]
         if not out and ex.get("riposo"):
