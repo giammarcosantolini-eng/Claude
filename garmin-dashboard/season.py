@@ -589,7 +589,7 @@ def week_days(ws, typ, k):
         out[0] = (out[0][0], [x for x in mon if x not in mswim] + [dict(x, start="06:45", alts=["06:15", "07:00"]) for x in low])
     # nuoto facile della domenica: di mattina dopo la corsa lunga, se c'è spazio
     sun = out[6][1]
-    out[6] = (out[6][0], [dict(x, start="11:00", alts=["17:00", "18:00"]) if x["sport"] == "swim" and "facile" in x["title"] else x for x in sun])
+    out[6] = (out[6][0], [dict(x, start="11:00", alts=["17:00", "18:00"]) if x["sport"] == "swim" and "facile" in x["title"] and not x.get("ok") else x for x in sun])
     return out
 
 
