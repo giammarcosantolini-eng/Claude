@@ -19,12 +19,12 @@ GOAL = {
     "date": "2027-04-24",
     "target": "5:30:00",
     # una possibile ripartizione del tempo obiettivo (secondi)
-    "split": {"swim": 35 * 60, "t": 17 * 60, "bike": 173 * 60, "run": 105 * 60},
+    "split": {"swim": 33 * 60, "t": 14 * 60, "bike": 170 * 60, "run": 100 * 60},
     "dist": {"swim": 1.9, "bike": 90.0, "run": 21.1},
 }
 TESTS = [
-    {"name": "10 km di corsa", "date": "2027-01-17", "km": 10.0, "target": 40 * 60},
-    {"name": "Roma-Ostia (mezza)", "date": "2027-02-28", "km": 21.0975, "target": 90 * 60},
+    {"name": "10 km di corsa", "date": "2027-01-17", "km": 10.0, "target": 39 * 60 + 15},
+    {"name": "Roma-Ostia (mezza)", "date": "2027-02-28", "km": 21.0975, "target": 88 * 60},
 ]
 
 SPORT = {
