@@ -650,6 +650,9 @@ def special(d, s, rp):
             out = [dict(x, steps=ex["testi"][x["sport"]]) if x["sport"] in ex["testi"] else x for x in out]
         if ex.get("nota"):
             out = [dict(x, steps=[ex["nota"]] + list(x.get("steps", []))) for x in out]
+        if ex.get("nuoto_facile"):
+            c = ex["nuoto_facile"]
+            out = out + [dict(swim_easy(d, c.get("ora", "17:00"), c.get("m", 2500)), alts=[], ok=True)]
         if ex.get("bici_facile"):
             c = ex["bici_facile"]
             out = out + [dict(bike_z2(d, c.get("min", 30), c.get("ora", "19:00"), drills=False), alts=[], ok=True,
