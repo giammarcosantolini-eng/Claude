@@ -569,10 +569,10 @@ def week_days(ws, typ, k):
                      "Sveglia 4:45. Colazione alle 5:00: 120-150 g di carboidrati (fette biscottate, miele, banana), frullato di barbabietola",
                      "NUOTO 1,9 km: partenza controllata i primi 200 m, poi %s. Obiettivo 34-36'" % sw(d, "RACE"),
                      "T1: entro 4'",
-                     "BICI 90 km: %s (75-80%% FTP), mai sopra %s in salita o in ripartenza. Obiettivo 2:53-2:58" % (W(d, .75, .8), W(d, .9)),
+                     "BICI 90 km: %s (75-80%% FTP), mai sopra %s in salita o in ripartenza. Obiettivo 2:48-2:52" % (W(d, .75, .8), W(d, .9)),
                      "T2: entro 3'",
-                     "CORSA 21,1 km: km 1-5 a %s/km anche se ti senti fresco, poi %s–%s/km, dal km 16 quello che hai. Obiettivo 1:48-1:52" % (P(rp7[1] + 5), P(rp7[0]), P(rp7[1])),
-                     "Totale stimato: 5:20-5:30"],
+                     "CORSA 21,1 km: km 1-5 a %s/km anche se ti senti fresco, poi %s–%s/km, dal km 16 quello che hai. Obiettivo 1:38-1:42" % (P(rp7[1] + 5), P(rp7[0]), P(rp7[1])),
+                     "Totale stimato: 5:15-5:20 (obiettivo: sotto 5:30)"],
                      fuel="Bici: 80-90 g di carboidrati l'ora (2 gel l'ora + 1 Carbo Bar nella prima ora), gel con caffeina a 2h e a 2h40, 1 Electrolytes Boost per borraccia. Corsa: 1 gel ogni 25-30' (caffeina al km 10), acqua a ogni ristoro.", key=True)],
                  [rest("Recupero. Camminata, viaggio di ritorno. Festa!")]][i]
         s = special(d, s or [], rp)
@@ -590,7 +590,29 @@ def week_days(ws, typ, k):
     # nuoto facile della domenica: di mattina dopo la corsa lunga, se c'è spazio
     sun = out[6][1]
     out[6] = (out[6][0], [dict(x, start="11:00", alts=["17:00", "18:00"]) if x["sport"] == "swim" and "facile" in x["title"] and not x.get("ok") else x for x in sun])
-    return out
+    return [(d, palestra(d, ss)) for d, ss in out]
+
+
+def palestra(d, ss):
+    """Orari speciali della palestra (festività), dal file privato: nuoto e pesi solo quando è aperta."""
+    orari = PARAMS.get("palestra_orari", {}).get(d.isoformat(), "normale")
+    if orari == "normale":
+        return ss
+    res = []
+    for x in ss:
+        if x.get("sport") not in ("swim", "gym") or "Acque libere" in x.get("title", ""):
+            res.append(x)
+            continue
+        if orari is None:  # chiusa
+            continue
+        a, b = hm(orari[0]), hm(orari[1])
+        dur = x.get("dur") or 60
+        cands = [c for c in [x.get("start")] + list(x.get("alts", [])) if c and a <= hm(c) and hm(c) + dur <= b]
+        slots = cands or [m2hm(t) for t in range(a, b - dur + 1, 30)]
+        res.append(dict(x, start=slots[0], alts=slots[1:4]))
+    if not any(x.get("sport") not in ("rest",) for x in res) and ss:
+        res = res or [rest("Palestra chiusa per festività: riposo.")]
+    return res
 
 
 # ------------------------------------------------------------------ gare del Lazio e acque libere (date 2027 stimate dal calendario 2026)
