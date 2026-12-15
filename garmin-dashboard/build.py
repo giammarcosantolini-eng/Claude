@@ -525,29 +525,29 @@ def main():
             ('Ginocchia al petto: 30". Sdraiato, abbraccia le ginocchia e portale al petto. Rilassa la schiena.', {"bike", "lower", "rest", "run"}),
         ]
         CORE_POOL = [
-            {"t": 'Addominali, circuito A (forza e anti-estensione): 3 giri senza pause, 1\'30" tra i giri, circa 20\' (scheda PDF)', "ex": [
-                "Leg raise alla sbarra: 15. Appeso alla sbarra, porta le gambe tese all'altezza del bacino senza dondolare.",
-                'Ruota addominale: 12. In ginocchio, vai avanti finché tieni la schiena dritta, poi torna con gli addominali.',
-                'Crunch inverso su panca declinata: 20. Testa in alto, porta le ginocchia al petto staccando il bacino. Scendi lento.',
+            {"t": 'Addominali, circuito A (forza e anti-estensione, a casa o in palestra): 3 giri senza pause, 1\'30" tra i giri, circa 20\' (scheda PDF)', "ex": [
+                'Crunch inverso: 20. Sdraiato, mani lungo i fianchi. Porta le ginocchia al petto staccando il bacino, scendi lento.',
+                'Dead bug: 12 per lato. Braccia in alto, ginocchia a 90°. Stendi braccio e gamba opposti senza staccare la schiena da terra.',
+                'Raccolte da seduto: 25. Seduto, mani a terra dietro, piedi sollevati. Stendi le gambe e riportale al petto.',
                 'Flutter kicks: 40 in totale. Sdraiato, gambe tese poco sopra terra. Battile in alto e in basso, schiena a terra.',
                 'Mountain climbers: 100 in totale. Da plank sulle mani, porta le ginocchia al petto alternando veloce. Bacino basso.',
                 'Plank: 60". Sugli avambracci, corpo in linea da testa a talloni. Glutei e pancia contratti.',
             ]},
-            {"t": 'Addominali, circuito B (rotazione e obliqui): 3 giri senza pause, 1\'30" tra i giri, circa 20\' (scheda PDF)', "ex": [
-                "Russian twist con disco: 60 in totale. Seduto, piedi sollevati, disco da 5-10 kg. Ruota il busto da un lato all'altro.",
-                'Woodchop al cavo: 15 per lato. Cavo in alto di lato. Tira in diagonale verso il ginocchio opposto ruotando il busto.',
-                "Pallof press con rotazione: 12 per lato. Cavo all'altezza del petto. Spingi avanti a braccia tese e ruota lontano dal cavo.",
+            {"t": 'Addominali, circuito B (rotazione e obliqui, a casa o in palestra): 3 giri senza pause, 1\'30" tra i giri, circa 20\' (scheda PDF)', "ex": [
+                "Russian twist: 60 in totale. Seduto, piedi sollevati. Ruota il busto da un lato all'altro (a casa puoi tenere una bottiglia d'acqua).",
                 "Bicicletta: 60 in totale. Sdraiato, mani dietro la testa. Gomito verso il ginocchio opposto, l'altra gamba si stende.",
                 "Jackknife laterale: 15 per lato. Sul fianco, solleva insieme busto e gambe tese verso l'alto.",
+                "Crunch obliquo: 20 per lato. Ginocchia piegate cadute da un lato. Solleva le spalle verso l'alto.",
+                'Piegamento e plank laterale: 10 per lato. Fai un piegamento, poi ruota in plank laterale con il braccio al soffitto.',
                 'Plank laterale: 45" per lato. Sull\'avambraccio, bacino alto e corpo in linea. Se è facile, solleva la gamba di sopra.',
             ]},
-            {"t": 'Addominali, circuito C (volume e velocità): 3 giri senza pause, 1\'30" tra i giri, circa 20\' (scheda PDF)', "ex": [
+            {"t": 'Addominali, circuito C (volume e velocità, a casa o in palestra): 3 giri senza pause, 1\'30" tra i giri, circa 20\' (scheda PDF)', "ex": [
                 'V-up: 25. Sdraiato a corpo teso, chiudi insieme busto e gambe tese e tocca le punte.',
-                'Crunch alla corda al cavo: 20. In ginocchio, corda dietro la testa. Arrotonda la schiena portando i gomiti alle cosce. Carico pesante.',
                 'Tuck crunch: 30. Sdraiato, ginocchia raccolte in alto. Solleva le spalle verso le ginocchia.',
                 'Butterfly sit-up: 40. Piante dei piedi unite e ginocchia aperte. Sali e tocca i piedi con le mani.',
+                'Tocco delle punte: 30. Gambe tese verso il soffitto. Sali con le braccia tese a toccare le punte.',
                 'Forbici: 40 in totale. Sdraiato, gambe tese sollevate. Incrociale alternando sopra e sotto.',
-                'Piegamento e plank laterale: 10 per lato. Fai un piegamento, poi ruota in plank laterale con il braccio al soffitto.',
+                'Superman: 15, 2" fermo. A pancia in giù, solleva insieme braccia e gambe tese. Bilancia il lavoro sulla schiena.',
             ]},
         ]
         import hashlib
