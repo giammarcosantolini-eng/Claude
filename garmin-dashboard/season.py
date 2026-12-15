@@ -647,7 +647,7 @@ def special(d, s, rp):
                                                                   + (["più %d allunghi" % c["allunghi"]] if c.get("allunghi") else [])
                                                                   + ([c["nota"]] if c.get("nota") else []))]
         if ex.get("testi"):  # sostituisce del tutto le indicazioni di uno sport
-            out = [dict(x, steps=ex["testi"][x["sport"]]) if x["sport"] in ex["testi"] else x for x in out]
+            out = [dict(x, steps=ex["testi"][x["sport"]], coach=None) if x["sport"] in ex["testi"] else x for x in out]
         if ex.get("nota"):
             out = [dict(x, steps=[ex["nota"]] + list(x.get("steps", []))) for x in out]
         if ex.get("nuoto_facile"):
