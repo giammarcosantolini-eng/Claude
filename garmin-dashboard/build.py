@@ -487,6 +487,31 @@ def main():
                                  "kin": planK + sum(x["fkcal"] for x in sess) + (nut["beet"]["kcal"] if beet else 0), "beet": beet, "extra": extra, "meals": [x["meal"] for x in blocks if x.get("meal")] or meals_for(blocks), "events": [x for x in ev if not x.get("work")],
                                  "fuel_kcal": sum(x["fkcal"] for x in sess)})
             out_weeks.append({"label": w["label"], "note": w.get("note", ""), "start": w["start"], "days": days_out})
+        # recupero: foam roller, stretching e sauna (scelte libere dell'atleta, suggerite qui)
+        HARD = ("B1", "C2", "C3", "C5")
+
+        def is_hard(d):
+            return any(x.get("key") in HARD or "test" in x["text"].lower() or "gara" in x["text"].lower()
+                       or "lunga" in x["text"].lower() for x in d["sessions"])
+        for w in out_weeks:
+            saunas = 0
+            ds = w["days"]
+            for i, d in enumerate(ds):
+                sp = {x["sport"] for x in d["sessions"]}
+                nxt_hard = i + 1 < len(ds) and is_hard(ds[i + 1])
+                rec = []
+                if sp & {"bike", "run"}:
+                    rec.append("Foam roller 10' la sera: quadricipiti, glutei, polpacci e bandelletta")
+                elif "swim" in sp:
+                    rec.append("Foam roller 5': dorsali e parte alta della schiena")
+                if not d["sessions"]:
+                    rec.append("Stretching e mobilità 20': anche, schiena, spalle")
+                else:
+                    rec.append("Stretching 10' prima di dormire" + (" (spalle e dorsali)" if sp == {"swim"} else ""))
+                if "swim" in sp and saunas < 2 and not is_hard(d) and not nxt_hard:
+                    rec.append("Sauna dopo il nuoto: 2 x 8-10', poi doccia fresca e 500 ml d'acqua (non se sei malato)")
+                    saunas += 1
+                d["recovery"] = rec
         coach = out_weeks or None
         # ---- ritmi di corsa stimati: modello passo/battito dalle corse recenti + gare
         cut = today - dt.timedelta(weeks=10)
