@@ -489,6 +489,37 @@ def main():
             out_weeks.append({"label": w["label"], "note": w.get("note", ""), "start": w["start"], "days": days_out})
         # recupero: foam roller, stretching e sauna (scelte libere dell'atleta, suggerite qui)
         HARD = ("B1", "C2", "C3", "C5")
+        FR_GAMBE = {"t": "Foam roller gambe, 10' la sera", "ex": [
+            "Quadricipiti: 60\" per gamba, dall'anca a sopra il ginocchio (mai sulla rotula)",
+            "Esterno coscia (bandelletta): 45\" per lato, sul fianco, gamba sopra appoggiata davanti",
+            "Glutei: 45\" per lato, seduto sul rullo, caviglia appoggiata sul ginocchio opposto",
+            "Adduttori: 45\" per lato, a pancia in giù, gamba aperta di lato sul rullo",
+            "Polpacci: 45\" per gamba, l'altra gamba sopra per aumentare la pressione"]}
+        FR_ALTO = {"t": "Foam roller parte alta, 5'", "ex": [
+            "Dorsali: 60\" per lato, sul fianco con il braccio teso sopra la testa",
+            "Schiena alta: rullo sotto le scapole, mani dietro la testa, 10 estensioni lente all'indietro",
+            "Pettorali: 30\" per lato con una pallina contro il muro, sotto la clavicola"]}
+        ST_GAMBE = {"t": "Stretching 10' prima di dormire", "ex": [
+            "Flessori dell'anca: affondo con il ginocchio dietro a terra (cuscino sotto), 40\" per lato",
+            "Femorali: sdraiato, gamba tesa in alto tirata con un elastico o un asciugamano, 40\" per lato",
+            "Glutei: sdraiato, caviglia sul ginocchio opposto, tira la gamba verso il petto, 40\" per lato",
+            "Quadricipiti: in piedi, tallone verso il gluteo senza forzare il ginocchio, 30\" per lato",
+            "Polpacci: mani al muro, gamba dietro tesa e tallone a terra, 30\" per lato",
+            "Posizione del bambino: in ginocchio, seduto sui talloni, braccia avanti, 45\""]}
+        ST_ALTO = {"t": "Stretching spalle e dorsali, 10' prima di dormire", "ex": [
+            "Dorsali: braccio sopra la testa e busto piegato di lato, 30\" per lato",
+            "Pettorali: avambraccio sullo stipite della porta, ruota il busto in avanti, 30\" per lato",
+            "Spalla dietro: braccio teso portato sul petto con l'altra mano, 30\" per lato",
+            "Tricipiti: mano dietro la nuca, spingi il gomito con l'altra mano, 30\" per lato",
+            "Libro aperto: sdraiato su un fianco, ginocchia piegate, apri il braccio di sopra fino a terra dietro, 8 per lato",
+            "Posizione del bambino, braccia avanti, 45\""]}
+        MOB = {"t": "Mobilità e stretching 20' (giorno di riposo)", "ex": [
+            "Gatto e mucca: a quattro zampe, inarca e arrotonda la schiena, 10 volte",
+            "Affondo con rotazione: affondo avanti, mano a terra e l'altro braccio verso il soffitto, 5 per lato",
+            "Anche 90/90: seduto con le gambe a 90°, ruota le ginocchia da un lato all'altro, 8 per lato",
+            "Libro aperto, 8 per lato",
+            "Ponte per i glutei: sdraiato, solleva il bacino, 15 volte",
+            "Poi lo stretching completo: flessori dell'anca, femorali, glutei, polpacci, spalle (40\" ciascuno)"]}
 
         def is_hard(d):
             return any(x.get("key") in HARD or "test" in x["text"].lower() or "gara" in x["text"].lower()
@@ -501,15 +532,15 @@ def main():
                 nxt_hard = i + 1 < len(ds) and is_hard(ds[i + 1])
                 rec = []
                 if sp & {"bike", "run"}:
-                    rec.append("Foam roller 10' la sera: quadricipiti, glutei, polpacci e bandelletta")
+                    rec += [FR_GAMBE, ST_GAMBE]
                 elif "swim" in sp:
-                    rec.append("Foam roller 5': dorsali e parte alta della schiena")
-                if not d["sessions"]:
-                    rec.append("Stretching e mobilità 20': anche, schiena, spalle")
+                    rec += [FR_ALTO, ST_ALTO]
+                elif d["sessions"]:
+                    rec += [ST_GAMBE]
                 else:
-                    rec.append("Stretching 10' prima di dormire" + (" (spalle e dorsali)" if sp == {"swim"} else ""))
+                    rec += [MOB]
                 if "swim" in sp and saunas < 2 and not is_hard(d) and not nxt_hard:
-                    rec.append("Sauna dopo il nuoto: 2 x 8-10', poi doccia fresca e 500 ml d'acqua (non se sei malato)")
+                    rec.append({"t": "Sauna dopo il nuoto: 2 x 8-10', poi doccia fresca e 500 ml d'acqua (non se sei malato)", "ex": []})
                     saunas += 1
                 d["recovery"] = rec
         coach = out_weeks or None
