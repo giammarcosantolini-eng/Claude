@@ -521,6 +521,15 @@ def main():
             "Ponte per i glutei: sdraiato, solleva il bacino, 15 volte",
             "Poi lo stretching completo: flessori dell'anca, femorali, glutei, polpacci, spalle (40\" ciascuno)"]}
 
+        CORE = {"t": "Addominali e core, 15' (3 giri, 1' di pausa tra i giri)", "ex": [
+            "Plank frontale: 45\" (quando diventa facile, 60\")",
+            "Plank laterale: 30\" per lato",
+            "Dead bug: sdraiato, braccia e ginocchia in alto, stendi braccio e gamba opposti senza staccare la schiena da terra, 10 per lato",
+            "Bird dog: a quattro zampe, stendi braccio e gamba opposti, tieni 2\", 10 per lato",
+            "Hollow hold: sdraiato, spalle e gambe sollevate, zona lombare a terra, 25\"",
+            "Russian twist: seduto con i piedi sollevati, ruota il busto da un lato all'altro, 20 in totale (con un disco da 5 kg quando è facile)",
+            "Ponte con marcia: in posizione di ponte, solleva un piede alla volta senza far cadere il bacino, 10 per lato"]}
+
         def is_hard(d):
             return any(x.get("key") in HARD or "test" in x["text"].lower() or "gara" in x["text"].lower()
                        or "lunga" in x["text"].lower() for x in d["sessions"])
@@ -543,6 +552,19 @@ def main():
                     rec.append({"t": "Sauna dopo il nuoto: 2 x 8-10', poi doccia fresca e 500 ml d'acqua (non se sei malato)", "ex": []})
                     saunas += 1
                 d["recovery"] = rec
+            # addominali 3 volte a settimana: nei giorni senza pesi, distanziati di almeno un giorno
+            nogym = [i for i, d in enumerate(ds) if not any(x["sport"] == "gym" for x in d["sessions"])]
+            pick = []
+            for i in nogym:
+                if not pick or i - pick[-1] >= 2:
+                    pick.append(i)
+            for i in nogym + list(range(len(ds))):
+                if len(pick) >= 3:
+                    break
+                if i not in pick:
+                    pick.append(i)
+            for i in sorted(pick[:3]):
+                ds[i]["recovery"].insert(0, CORE)
         coach = out_weeks or None
         # ---- ritmi di corsa stimati: modello passo/battito dalle corse recenti + gare
         cut = today - dt.timedelta(weeks=10)
