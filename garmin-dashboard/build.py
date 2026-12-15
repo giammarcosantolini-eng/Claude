@@ -411,8 +411,6 @@ def main():
         out_weeks = []
         for w in plan["weeks"]:
             ws = dt.date.fromisoformat(w["start"])
-            if ws < monday(today) or ws > monday(today) + dt.timedelta(days=7):
-                continue
             days_out = []
             for k, blocks in enumerate(w["days"]):
                 day = ws + dt.timedelta(days=k)
@@ -487,6 +485,12 @@ def main():
                                  "kin": planK + sum(x["fkcal"] for x in sess) + (nut["beet"]["kcal"] if beet else 0), "beet": beet, "extra": extra, "meals": [x["meal"] for x in blocks if x.get("meal")] or meals_for(blocks), "events": [x for x in ev if not x.get("work")],
                                  "fuel_kcal": sum(x["fkcal"] for x in sess)})
             out_weeks.append({"label": w["label"], "note": w.get("note", ""), "start": w["start"], "days": days_out})
+        # sedute del coach per il Piano stagionale (che segue il coach nelle settimane con la sua scheda)
+        with open(os.path.join(DATA, "coach", "diario_export.json"), "w", encoding="utf-8") as f:
+            json.dump({d["date"]: [{"sport": x["sport"], "text": x["text"], "slot": x["slot"], "key": x["key"],
+                                    "detail": [" ".join(str(v) for v in r if v) if isinstance(r, (list, tuple)) else str(r) for r in (x["detail"] or [])]}
+                                   for x in d["sessions"]] for w in out_weeks for d in w["days"]}, f, ensure_ascii=False, indent=1)
+        out_weeks = [w for w in out_weeks if monday(today) <= dt.date.fromisoformat(w["start"]) <= monday(today) + dt.timedelta(days=7)]
         # recupero: foam roller, stretching, mobilità, addominali e sauna, che cambiano in base alle sedute e al giorno
         HARD = ("B1", "C2", "C3", "C5")
         # (testo, zone): bike, run, swim, lower, upper

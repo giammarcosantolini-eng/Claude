@@ -728,6 +728,80 @@ def hm(x):
     return int(h) * 60 + int(m)
 
 
+
+# ------------------------------------------------------------------ il Piano segue il coach e, per i giorni passati, mostra solo quello che è stato fatto
+def _acts():
+    def sp(t):
+        t = t or ""
+        return ("swim" if "swim" in t else "bike" if ("cycl" in t or "bik" in t) else "run" if "run" in t else
+                "gym" if "strength" in t or "fitness" in t else "ski" if "ski" in t else "multi" if "multi" in t else "other")
+    out = {}
+    for a in rj(os.path.join(DATA, "activities.json"), []) or []:
+        t = a.get("startTimeLocal") or ""
+        if len(t) < 16:
+            continue
+        out.setdefault(t[:10], []).append({"sport": sp((a.get("activityType") or {}).get("typeKey")), "start": t[11:16],
+                                           "sec": a.get("duration") or 0, "km": (a.get("distance") or 0) / 1000,
+                                           "hr": a.get("averageHR"), "pw": a.get("avgPower"), "name": a.get("activityName") or ""})
+    for m in rj(os.path.join(DATA, "coach", "manual.json"), []) or []:
+        out.setdefault(m["date"], []).append({"sport": m["sport"], "start": m.get("start", ""), "sec": m.get("sec", 0),
+                                              "km": m.get("km", 0), "hr": m.get("hr"), "pw": m.get("pw"), "name": "registrata a mano"})
+    for v in out.values():
+        v.sort(key=lambda a: a["start"])
+    return out
+
+
+ACTS = _acts()
+COACH = rj(os.path.join(DATA, "coach", "diario_export.json"), {}) or {}
+NAMES = {"swim": "Nuoto", "bike": "Bici", "run": "Corsa", "gym": "Palestra", "ski": "Sci", "multi": "Multisport", "other": "Attività"}
+
+
+def _did(a):
+    p = ["%d'" % round(a["sec"] / 60)]
+    if a["km"]:
+        p.append(("%d m" % round(a["km"] * 1000)) if a["sport"] == "swim" else ("%.1f km" % a["km"]).replace(".", ","))
+    if a["sport"] == "run" and a["km"] > 0.5:
+        p.append("%s/km" % P(a["sec"] / a["km"]))
+    if a.get("pw") and a["sport"] == "bike":
+        p.append("%d W" % round(a["pw"]))
+    if a.get("hr"):
+        p.append("%d bpm" % round(a["hr"]))
+    return "Fatto: " + " · ".join(p)
+
+
+def actual(d, sess):
+    iso = d.isoformat()
+    if iso in COACH:
+        sess = []
+        for x in COACH[iso]:
+            a, b = (x["slot"].split("–") + [""])[:2]
+            dur = (hm(b) - hm(a)) if b else 60
+            steps = x["detail"] or ["Seduta del coach: dettagli nel Diario"]
+            if not x["detail"] and dur > 240:  # il coach ha dato solo la fascia oraria, non la durata
+                dur, steps = 150, ["Durata non indicata dal coach: circa 2h30 in Z2 a %s, cadenza 85-95" % W(d, .67, .75)]
+            sess.append(S(x["sport"] if x["sport"] != "other" else "bike", x["text"], a, max(dur, 15),
+                          steps, key=bool(x["key"]), ok=True))
+            sess[-1]["coach_src"] = True
+    if d >= dt.date.today():
+        return sess
+    done = list(ACTS.get(iso, []))
+    out = []
+    for x in sess:
+        if x["sport"] in ("rest", "away"):
+            continue
+        m = next((a for a in done if a["sport"] == x["sport"] or (x["sport"] in ("bike", "race") and a["sport"] == "multi")
+                  or (x["sport"] == "race" and a["sport"] == "run")), None)
+        if m:
+            done.remove(m)
+            out.append(dict(x, start=m["start"] or x["start"], dur=max(round(m["sec"] / 60), 1), alts=[], ok=True,
+                            km=round(m["km"], 1) if m["km"] else x.get("km"), steps=[_did(m)] + list(x["steps"])))
+    for m in done:
+        out.append(S(m["sport"] if m["sport"] in NAMES and m["sport"] not in ("ski", "multi", "other") else "rest",
+                     "%s (non in programma)" % NAMES.get(m["sport"], "Attività"), m["start"], max(round(m["sec"] / 60), 1),
+                     [_did(m), m["name"]], km=round(m["km"], 1) if m["km"] else None, ok=True))
+    return out or [rest("Nessun allenamento registrato.")]
+
+
 def main():
     cal = rj(os.path.join(DATA, "calendar", "season.json"), []) or []
     track_open = (rj(os.path.join(DATA, "coach", "track.json"), {}) or {}).get("open", [[]] * 7)
@@ -766,6 +840,7 @@ def main():
             if away_t and d < RACE - dt.timedelta(days=3) and iso != "2026-12-04":
                 note = "Sei fuori casa (%s). Se scii, conta come allenamento aerobico: niente altro. Se non scii: 30-40' di corsa facile a %s." % (away_t, E(d))
                 sess = [away(note)]
+            sess = actual(d, sess)
             out_s, taken = [], []
             for x in sess:
                 x = dict(x)
