@@ -657,6 +657,11 @@ def special(d, s, rp):
             c = ex["bici_facile"]
             out = out + [dict(bike_z2(d, c.get("min", 30), c.get("ora", "19:00"), drills=False), alts=[], ok=True,
                               steps=[c.get("testo", "%d' facili" % c.get("min", 30))])]
+        if ex.get("gara"):  # gara aggiunta: prende il posto della corsa del giorno
+            g = ex["gara"]
+            out = [x for x in out if x["sport"] != g.get("sport", "run")] + [
+                race_ev(g["titolo"], g["ora"], g["min"], g.get("tipo", "allenamento"), g["passi"], g.get("fuel", ""),
+                        km=g.get("km"), sport=g.get("sport", "run"))]
         if not out and ex.get("riposo"):
             out = [rest(ex["riposo"])]
         orari = ex.get("orari", {})
