@@ -586,8 +586,11 @@ def main():
                     legs = bool(tg & {"bike", "run", "lower"})
                     rec.append({"t": "Foam roller %d' la sera" % (10 if legs else 5), "ex": pick(FR, tg, 5 if legs else 3, d["date"] + "fr")})
                     rec.append({"t": "Stretching 10' prima di dormire", "ex": pick(ST, tg, 6, d["date"] + "st")})
-                if "swim" in tg and saunas < 2 and not is_hard(d) and not nxt_hard:
-                    rec.append({"t": "Sauna dopo il nuoto: 2 x 8-10', poi doccia fresca e 500 ml d'acqua (non se sei malato)", "ex": []})
+                # sauna: solo quando dopo il nuoto non si corre al lavoro (nuoto la sera o nel weekend)
+                wd = dt.date.fromisoformat(d["date"]).weekday()
+                calm = any(x["sport"] == "swim" and (wd >= 5 or x["slot"][:5] >= "17:00") for x in d["sessions"])
+                if calm and saunas < 2 and not is_hard(d) and not nxt_hard:
+                    rec.append({"t": "Sauna dopo il nuoto: 10' (massimo 12'), poi doccia fresca e 500 ml d'acqua (non se sei malato)", "ex": []})
                     saunas += 1
                 d["recovery"] = rec
             # addominali 3 volte a settimana: nei giorni senza pesi, distanziati; A, B, C a rotazione
