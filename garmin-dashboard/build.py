@@ -585,7 +585,10 @@ def main():
                 else:
                     legs = bool(tg & {"bike", "run", "lower"})
                     rec.append({"t": "Foam roller %d' la sera" % (10 if legs else 5), "ex": pick(FR, tg, 5 if legs else 3, d["date"] + "fr")})
-                    rec.append({"t": "Stretching 10' prima di dormire", "ex": pick(ST, tg, 6, d["date"] + "st")})
+                    if any(x.get("slot", "")[:5] >= "17:00" for x in d["sessions"]):  # sera con allenamento: solo foam roller, per dormire prima
+                        rec[-1]["t"] += " (stasera niente stretching: a letto entro le 22:30)"
+                    else:
+                        rec.append({"t": "Stretching 10' prima di dormire", "ex": pick(ST, tg, 6, d["date"] + "st")})
                 # sauna: solo nel weekend dopo il nuoto (in settimana la mattina c'è il lavoro e la sera toglie sonno)
                 wd = dt.date.fromisoformat(d["date"]).weekday()
                 calm = wd >= 5 and any(x["sport"] == "swim" for x in d["sessions"])
