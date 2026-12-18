@@ -586,9 +586,9 @@ def main():
                     legs = bool(tg & {"bike", "run", "lower"})
                     rec.append({"t": "Foam roller %d' la sera" % (10 if legs else 5), "ex": pick(FR, tg, 5 if legs else 3, d["date"] + "fr")})
                     rec.append({"t": "Stretching 10' prima di dormire", "ex": pick(ST, tg, 6, d["date"] + "st")})
-                # sauna: solo quando dopo il nuoto non si corre al lavoro (nuoto la sera o nel weekend)
+                # sauna: solo nel weekend dopo il nuoto (in settimana la mattina c'è il lavoro e la sera toglie sonno)
                 wd = dt.date.fromisoformat(d["date"]).weekday()
-                calm = any(x["sport"] == "swim" and (wd >= 5 or x["slot"][:5] >= "17:00") for x in d["sessions"])
+                calm = wd >= 5 and any(x["sport"] == "swim" for x in d["sessions"])
                 if calm and saunas < 2 and not is_hard(d) and not nxt_hard:
                     rec.append({"t": "Sauna dopo il nuoto: 10' (massimo 12'), poi doccia fresca e 500 ml d'acqua (non se sei malato)", "ex": []})
                     saunas += 1
