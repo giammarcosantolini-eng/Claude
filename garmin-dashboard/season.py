@@ -586,7 +586,9 @@ def week_days(ws, typ, k):
         mon = out[0][1]
         mswim = [x for x in mon if x["sport"] == "swim"]
         out[4] = (out[4][0], [x for x in fri if x not in low] + [dict(x, start="07:00", alts=["06:30", "18:45"]) for x in mswim])
-        out[0] = (out[0][0], [x for x in mon if x not in mswim] + [dict(x, start="06:45", alts=["06:15", "07:00"]) for x in low])
+        exm = PARAMS.get("eccezioni", {}).get(out[0][0].isoformat(), {})
+        out[0] = (out[0][0], [x for x in mon if x not in mswim] + ([] if "gym" in exm.get("togli", []) else
+                                                                     [dict(x, start="06:45", alts=["06:15", "07:00"]) for x in low]))
         tg = PARAMS.get("eccezioni", {}).get(out[0][0].isoformat(), {}).get("testi", {}).get("gym")
         if tg:  # testi della palestra scritti per il lunedì valgono anche per la Lower spostata
             out[0] = (out[0][0], [dict(x, steps=tg, coach=None) if x["sport"] == "gym" and "Lower" in x["title"] else x for x in out[0][1]])
@@ -660,6 +662,8 @@ def special(d, s, rp):
             c = ex["bici_facile"]
             out = out + [dict(bike_z2(d, c.get("min", 30), c.get("ora", "19:00"), drills=False), alts=[], ok=True,
                               steps=[c.get("testo", "%d' facili" % c.get("min", 30))])]
+        for a in ex.get("aggiungi", []):  # sedute spostate da un altro giorno
+            out = out + [S(a["sport"], a["titolo"], a["ora"], a["min"], a["passi"], fuel=a.get("fuel", ""), ok=True)]
         if ex.get("gara"):  # gara aggiunta: prende il posto della corsa del giorno
             g = ex["gara"]
             out = [x for x in out if x["sport"] != g.get("sport", "run")] + [
