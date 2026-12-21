@@ -489,7 +489,7 @@ def main():
         with open(os.path.join(DATA, "coach", "diario_export.json"), "w", encoding="utf-8") as f:
             json.dump({d["date"]: [{"sport": x["sport"], "text": x["text"], "slot": x["slot"], "key": x["key"],
                                     "detail": [" ".join(str(v) for v in r if v) if isinstance(r, (list, tuple)) else str(r) for r in (x["detail"] or [])]}
-                                   for x in d["sessions"]] for w in out_weeks for d in w["days"]}, f, ensure_ascii=False, indent=1)
+                                   for x in d["sessions"]] for w in out_weeks if w.get("note") != "Settimana del piano Jesolo" for d in w["days"]}, f, ensure_ascii=False, indent=1)
         out_weeks = [w for w in out_weeks if monday(today) <= dt.date.fromisoformat(w["start"]) <= monday(today) + dt.timedelta(days=7)]
         # recupero: foam roller, stretching, mobilità, addominali e sauna, che cambiano in base alle sedute e al giorno
         HARD = ("B1", "C2", "C3", "C5")
