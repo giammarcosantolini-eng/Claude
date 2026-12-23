@@ -177,9 +177,15 @@ def bump(line, step):
     return line
 
 
+RIENTRO_PESI = D(2027, 1, 18)  # dopo la 10 km di Miguel: Lower con pesi e propriocettivo nella stessa seduta
+
+
 def gym(d, which, start="06:45", light=False):
-    lib = (rj(os.path.join(DATA, "coach", "strength.json"), {}) or {}).get(which, [])
-    st = 0 if light else kg_step(d)
+    lib_all = rj(os.path.join(DATA, "coach", "strength.json"), {}) or {}
+    misto = which == "Lower" and d >= RIENTRO_PESI and lib_all.get("Lower_misto")
+    lib = lib_all.get("Lower_misto") if misto else lib_all.get(which, [])
+    # dopo lo stop del ginocchio i pesi ripartono dal carico di prima: +2,5 kg ogni 3 settimane dal rientro
+    st = 0 if light else (min(3, (d - RIENTRO_PESI).days // 21) if misto else kg_step(d))
     steps = [bump(x, st) for x in lib if x and not x.endswith(":")] if lib else []
     if st and any(" kg" in x for x in steps):
         steps = ["Carichi +%s kg per lato rispetto alla scheda del coach. Se le ultime 2 ripetute non sono pulite, resta al carico precedente" % ("%g" % (2.5 * st)).replace(".", ",")] + steps
@@ -592,6 +598,12 @@ def week_days(ws, typ, k):
         tg = PARAMS.get("eccezioni", {}).get(out[0][0].isoformat(), {}).get("testi", {}).get("gym")
         if tg:  # testi della palestra scritti per il lunedì valgono anche per la Lower spostata
             out[0] = (out[0][0], [dict(x, steps=tg, coach=None) if x["sport"] == "gym" and "Lower" in x["title"] else x for x in out[0][1]])
+    # giorno leggero: il venerdì solo il nuoto del mattino (niente fondo in bici la sera), dal 4 gennaio.
+    # Così prima della bici del sabato c'è sempre una giornata di recupero vero.
+    if out[0][0] >= D(2027, 1, 4) and not PARAMS.get("eccezioni", {}).get(out[4][0].isoformat()):
+        fri = out[4][1]
+        if any(x["sport"] == "swim" for x in fri):
+            out[4] = (out[4][0], [x for x in fri if not (x["sport"] == "bike" and not x.get("key"))])
     # nuoto facile della domenica: di mattina dopo la corsa lunga, se c'è spazio
     sun = out[6][1]
     out[6] = (out[6][0], [dict(x, start="11:00", alts=["17:00", "18:00"]) if x["sport"] == "swim" and "facile" in x["title"] and not x.get("ok") else x for x in sun])
