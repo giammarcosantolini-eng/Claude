@@ -590,7 +590,7 @@ def week_days(ws, typ, k):
     low = [x for x in fri if x["sport"] == "gym" and "Lower" in x["title"]]
     if low:
         mon = out[0][1]
-        mswim = [x for x in mon if x["sport"] == "swim"]
+        mswim = [x for x in mon if x["sport"] == "swim" and not x.get("ok")]  # un nuoto messo apposta il lunedì resta lì
         out[4] = (out[4][0], [x for x in fri if x not in low] + [dict(x, start="07:00", alts=["06:30", "18:45"]) for x in mswim])
         exm = PARAMS.get("eccezioni", {}).get(out[0][0].isoformat(), {})
         out[0] = (out[0][0], [x for x in mon if x not in mswim] + ([] if "gym" in exm.get("togli", []) else
