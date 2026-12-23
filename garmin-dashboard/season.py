@@ -181,7 +181,7 @@ def gym(d, which, start="06:45", light=False):
     lib = (rj(os.path.join(DATA, "coach", "strength.json"), {}) or {}).get(which, [])
     st = 0 if light else kg_step(d)
     steps = [bump(x, st) for x in lib if x and not x.endswith(":")] if lib else []
-    if st:
+    if st and any(" kg" in x for x in steps):
         steps = ["Carichi +%s kg per lato rispetto alla scheda del coach. Se le ultime 2 ripetute non sono pulite, resta al carico precedente" % ("%g" % (2.5 * st)).replace(".", ",")] + steps
     if light:
         steps = ["Versione leggera: 3 serie invece di 4, stessi esercizi, carichi -20%"] + steps
