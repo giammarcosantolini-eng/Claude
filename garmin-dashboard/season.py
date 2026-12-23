@@ -598,12 +598,6 @@ def week_days(ws, typ, k):
         tg = PARAMS.get("eccezioni", {}).get(out[0][0].isoformat(), {}).get("testi", {}).get("gym")
         if tg:  # testi della palestra scritti per il lunedì valgono anche per la Lower spostata
             out[0] = (out[0][0], [dict(x, steps=tg, coach=None) if x["sport"] == "gym" and "Lower" in x["title"] else x for x in out[0][1]])
-    # giorno leggero: il venerdì solo il nuoto del mattino (niente fondo in bici la sera), dal 4 gennaio.
-    # Così prima della bici del sabato c'è sempre una giornata di recupero vero.
-    if out[0][0] >= D(2027, 1, 4) and not PARAMS.get("eccezioni", {}).get(out[4][0].isoformat()):
-        fri = out[4][1]
-        if any(x["sport"] == "swim" for x in fri):
-            out[4] = (out[4][0], [x for x in fri if not (x["sport"] == "bike" and not x.get("key"))])
     # nuoto facile della domenica: di mattina dopo la corsa lunga, se c'è spazio
     sun = out[6][1]
     out[6] = (out[6][0], [dict(x, start="11:00", alts=["17:00", "18:00"]) if x["sport"] == "swim" and "facile" in x["title"] and not x.get("ok") else x for x in sun])
@@ -860,6 +854,16 @@ def main():
                 note = "Sei fuori casa (%s). Se scii, conta come allenamento aerobico: niente altro. Se non scii: 30-40' di corsa facile a %s." % (away_t, E(d))
                 sess = [away(note)]
             sess = actual(d, sess)
+            # giorno leggero quando l'agenda è piena (impegni per 2 ore o più, oltre al lavoro): restano solo
+            # le sedute chiave. Il recupero va nei giorni stressanti, non in quelli con più tempo libero.
+            busy = sum(max(0, x["e"] - x["s"]) for x in evs if not x["tbc"] and "(in TV)" not in x["title"])
+            if busy >= 120 and d >= dt.date.today() and not PARAMS.get("eccezioni", {}).get(iso) \
+                    and not any(x.get("coach_src") for x in sess):
+                keep = [x for x in sess if x.get("key") or x["sport"] in ("rest", "away", "gym")]
+                sess = keep or [rest("Giornata piena di impegni: recupero, così non ti stressi.")]
+            # sedute dure la sera: spuntino e acqua nel pomeriggio, non arrivarci digiuno dal pranzo
+            sess = [dict(x, fuel="Spuntino alle 17:00-17:30 (yogurt greco e banana, o pane e marmellata) e 500 ml d'acqua nel pomeriggio. " + x.get("fuel", ""))
+                    if x.get("key") and x["sport"] in ("bike", "run") and (x.get("start") or "") >= "18:00" else x for x in sess]
             out_s, taken = [], []
             for x in sess:
                 x = dict(x)
