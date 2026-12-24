@@ -162,8 +162,9 @@ def swim_easy(d, start="17:00", meters=2000):
     main = max(400, meters - 1200)
     return S("swim", "Nuoto · facile e tecnica", start, 45, [
         "1) Riscaldamento: 400 sciolti in A1 %s (300 stile + 100 dorso o rana)" % sw(d, "A1"),
-        "2) Tecnica: 8 x 50 (25 esercizio + 25 nuotata), 15'' di pausa. Esercizi a rotazione: gomito alto, pugni chiusi, "
-        "braccio che aspetta l'altro davanti (catch-up), 3 bracciate e respiro",
+        "2) Tecnica: 8 x 50, 15'' di pausa. In ogni 50: prima vasca l'esercizio, seconda vasca nuotata normale. "
+        "4 esercizi, 2 volte ciascuno: 1°-2° gomito alto, 3°-4° pugni chiusi, 5°-6° catch-up (un braccio aspetta l'altro davanti), "
+        "7°-8° respiro ogni 3 bracciate",
         "3) %d m continui in A2 %s: nuotata lunga e rilassata, conta le bracciate per vasca e prova a tenerle basse" % (main, sw(d, "A2")),
         "4) 8 x 25: dispari piano, pari forte in C1 %s, 20'' di pausa" % sw(d, "C1"),
         "5) 200 sciolti", "Totale circa %d m" % meters], fuel=F_SWIM, alts=["18:00", "09:00"])
