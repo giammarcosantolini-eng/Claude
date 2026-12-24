@@ -159,9 +159,14 @@ def swim_end(d, meters, extra=""):
 
 
 def swim_easy(d, start="17:00", meters=2000):
+    main = max(400, meters - 1200)
     return S("swim", "Nuoto · facile e tecnica", start, 45, [
-        "%d m in A1-A2 %s" % (meters - 400, sw(d, "A1")), "8 x 25: 1 piano 1 forte (C1 %s)" % sw(d, "C1"),
-        "200 sciolti", "Totale circa %d m" % meters], fuel=F_SWIM, alts=["18:00", "09:00"])
+        "1) Riscaldamento: 400 sciolti in A1 %s (300 stile + 100 dorso o rana)" % sw(d, "A1"),
+        "2) Tecnica: 8 x 50 (25 esercizio + 25 nuotata), 15'' di pausa. Esercizi a rotazione: gomito alto, pugni chiusi, "
+        "braccio che aspetta l'altro davanti (catch-up), 3 bracciate e respiro",
+        "3) %d m continui in A2 %s: nuotata lunga e rilassata, conta le bracciate per vasca e prova a tenerle basse" % (main, sw(d, "A2")),
+        "4) 8 x 25: dispari piano, pari forte in C1 %s, 20'' di pausa" % sw(d, "C1"),
+        "5) 200 sciolti", "Totale circa %d m" % meters], fuel=F_SWIM, alts=["18:00", "09:00"])
 
 
 def kg_step(d):
