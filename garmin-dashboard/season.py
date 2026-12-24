@@ -250,8 +250,14 @@ def road_tempo(d, blocks, km_each, pace, rec, start="19:00", title="Corsa · sog
 def bike_z2(d, mins, start="06:15", drills=True):
     st = ["%d' in Z2 a %s (65-72%% FTP), cadenza 85-95" % (mins, W(d, .65, .72))]
     if drills:
-        st.append("Dentro: 5 x 1' cadenza alta 105-110 rpm, recupero 2'")
-        st.append("E 6 x 15'' ripartenze forti da seduto (come all'uscita da una curva), recupero 2' facile")
+        st = ["Minuti 0-10: riscaldamento progressivo da %s a %s, cadenza 85-95" % (W(d, .5), W(d, .65)),
+              "Dal 10' al 20': fondo a %s, cadenza 85-95" % W(d, .65, .72),
+              "Dal 20' al 35': blocco di agilità, 5 volte di fila [1' a 105-110 rpm + 2' a 90 rpm]. "
+              "Alleggerisci il rapporto per restare sugli stessi watt del fondo: deve girare la gamba, non salire la fatica",
+              "Dal 35' a %d': fondo a %s, cadenza 85-95" % (mins - 15, W(d, .65, .72)),
+              "Dal %d' al %d': 6 ripartenze, ogni 2' [15'' forti da seduto: rapporto duro, parti da circa 70 rpm e spingi forte "
+              "fino a 90-100 rpm, come all'uscita da una curva + 1'45'' facili]" % (mins - 15, mins - 3),
+              "Ultimi 3': facili a %s" % W(d, .5)]
     return S("bike", "Bici · fondo sui rulli", start, mins, st, fuel=F_BIKE_IN, alts=["06:00", "19:00"])
 
 
@@ -268,7 +274,7 @@ def bike_long(d, mins, blocks=None, brick=0, brick_pace=None, start="08:30", out
     st = ["%s totali in Z2 a %s (65-75%% FTP), %s" % (m2hm(mins), W(d, .65, .75),
                                                     "su strada, percorso piatto se possibile" if outdoor else "sui rulli se piove")]
     if blocks:
-        st.append("Dentro: %s" % blocks)
+        st.append("Dopo i primi 45' di fondo: %s, con 10' di fondo tra un blocco e l'altro. Poi fondo fino alla fine" % blocks)
     title = "Bici lunga"
     dur = mins
     if brick:
