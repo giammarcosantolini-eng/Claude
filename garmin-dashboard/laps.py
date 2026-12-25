@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 FIT_DIR = os.path.join(DATA, "fit")
 OUT = os.path.join(DATA, "laps.json")
-SPORTS = ("cycling", "running", "swimming", "track")
+SPORTS = ("cycling", "biking", "running", "swimming", "track")
 DAYS = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 
 
