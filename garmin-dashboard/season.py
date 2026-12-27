@@ -669,10 +669,6 @@ def special(d, s, rp):
                                                                   steps=["%d' facili a %s" % (c.get("min", 40), E(d))]
                                                                   + (["più %d allunghi" % c["allunghi"]] if c.get("allunghi") else [])
                                                                   + ([c["nota"]] if c.get("nota") else []))]
-        if ex.get("testi"):  # sostituisce del tutto le indicazioni di uno sport
-            out = [dict(x, steps=ex["testi"][x["sport"]], coach=None) if x["sport"] in ex["testi"] else x for x in out]
-        if ex.get("nota"):
-            out = [dict(x, steps=[ex["nota"]] + list(x.get("steps", []))) for x in out]
         if ex.get("nuoto_facile"):
             c = ex["nuoto_facile"]
             out = out + [dict(swim_easy(d, c.get("ora", "17:00"), c.get("m", 2500)), alts=[], ok=True)]
@@ -687,6 +683,10 @@ def special(d, s, rp):
             out = [x for x in out if x["sport"] != g.get("sport", "run")] + [
                 race_ev(g["titolo"], g["ora"], g["min"], g.get("tipo", "allenamento"), g["passi"], g.get("fuel", ""),
                         km=g.get("km"), sport=g.get("sport", "run"))]
+        if ex.get("testi"):  # sostituisce del tutto le indicazioni di uno sport (anche delle sedute aggiunte qui sopra)
+            out = [dict(x, steps=ex["testi"][x["sport"]], coach=None) if x["sport"] in ex["testi"] else x for x in out]
+        if ex.get("nota"):
+            out = [dict(x, steps=[ex["nota"]] + list(x.get("steps", []))) for x in out]
         if not out and ex.get("riposo"):
             out = [rest(ex["riposo"])]
         orari = ex.get("orari", {})
