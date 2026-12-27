@@ -25,6 +25,10 @@ def txt(c):
 
 def week_start(label):
     """'16–22 novembre 2026' oppure '30 novembre – 6 dicembre 2026' -> data del lunedi'."""
+    n = re.match(r"\s*(\d{1,2})/(\d{1,2})\s*[–-]\s*(\d{1,2})/(\d{1,2})/?\s*(\d{4})", label)
+    if n:  # formato numerico: '28/12- 03/01/ 2027'
+        d1, m1, m2, y = int(n.group(1)), int(n.group(2)), int(n.group(4)), int(n.group(5))
+        return dt.date(y - 1 if m1 == 12 and m2 == 1 else y, m1, d1)
     m = re.match(r"\s*(\d{1,2})\s*(?:([a-zà]+)\s*)?[–-]\s*\d{1,2}\s+([a-zà]+)\s+(\d{4})", label.lower())
     if not m:
         return None
