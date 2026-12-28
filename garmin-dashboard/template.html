@@ -85,6 +85,7 @@ th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);whit
 th:first-child,td:first-child{text-align:left}
 th{font:600 12px var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 td .delta{font-size:12px;margin-left:6px}
+table.sm{min-width:0} table.sm td{white-space:normal}
 .up{color:var(--good)} .down{color:var(--bad)}
 /* records */
 .rec{display:grid;gap:4px}
@@ -155,6 +156,40 @@ footer{font-size:12.5px;color:var(--muted)}
     <div class="ctitle"><div><h2>Il piano del coach</h2><p class="sub" id="csub"></p></div><div id="ctabs" class="tabs"></div></div>
     <div class="pri" id="cpri"></div>
     <div class="days" id="cdays"></div>
+  </section>
+
+  <section id="xready" hidden>
+    <div><h2>Oggi e la forma</h2><p class="sub">Il semaforo di oggi viene da HRV, sonno e battito a riposo. Fitness, fatica e forma sono calcolate dal carico Garmin di ogni seduta: la fitness è la media delle ultime 6 settimane, la fatica dell'ultima settimana, la forma è la differenza.</p></div>
+    <div class="grid g4" id="xtiles"></div>
+    <div class="card"><div class="ctitle"><div><h3>Fitness, fatica e forma</h3><p>Ultimi 6 mesi. La fitness deve salire senza fretta (al massimo 5-7 punti a settimana). La forma sotto −30 per molti giorni è troppo; sopra 0 sei fresco: è dove vuoi essere il giorno della gara.</p></div></div><div class="legend" id="pmcleg"></div><div class="chart" id="pmc"></div></div>
+    <div class="grid g2">
+      <div class="card"><div class="ctitle"><div><h3>Carico per sport</h3><p>Somma settimanale del carico Garmin, per sport.</p></div></div><div class="legend" id="lsleg"></div><div class="chart" id="loadsport"></div></div>
+      <div class="card"><div class="ctitle"><div><h3>Tempo nelle zone di battito</h3><p>Ore per settimana. Per un 70.3 la gran parte deve stare in Z1-Z2: se cresce troppo la Z3 ti alleni "nel mezzo".</p></div><span id="zchip"></span></div><div class="legend" id="zleg"></div><div class="chart" id="zones"></div></div>
+    </div>
+  </section>
+
+  <section id="xrace" hidden>
+    <div><h2>Previsione per Jesolo</h2><p class="sub" id="predsub"></p></div>
+    <div class="grid g4" id="pred"></div>
+    <div class="grid g2">
+      <div class="card"><div class="ctitle"><div><h3>Alimentazione in gara</h3><p>Dai tempi previsti: 80 g di carboidrati all'ora in bici e 50 g in corsa. Va provata nei lunghi: lo stomaco si allena come le gambe.</p></div></div><div id="fuelbox"></div></div>
+      <div class="card"><div class="ctitle"><div><h3>Brick: la corsa dopo la bici</h3><p>Passo e battito dei primi 2 km dopo la bici, contro il passo da fresco a battito simile (ultimi 90 giorni).</p></div></div><div class="tbl"><table id="bricks" class="sm"></table></div></div>
+    </div>
+  </section>
+
+  <section id="xsport" hidden>
+    <div><h2>Progressi per sport</h2><p class="sub">Curva di potenza, tenuta del battito nelle sedute lunghe, tecnica di corsa e di nuoto.</p></div>
+    <div class="grid g2">
+      <div class="card"><div class="ctitle"><div><h3>Bici · curva di potenza</h3><p>I tuoi watt migliori per ogni durata: ultime 6 settimane contro prima (dai file delle sedute scaricati).</p></div></div><div class="legend" id="mmpleg"></div><div class="chart" id="mmp"></div><div id="mmpt" class="d"></div></div>
+      <div class="card"><div class="ctitle"><div><h3>Disaccoppiamento cardiaco</h3><p>Sedute oltre 40': quanto cala il rapporto watt (o passo) per battito tra la prima e la seconda metà, saltando i primi 10'. Sotto il 5% il fondo regge.</p></div></div><div class="tbl"><table id="dec" class="sm"></table></div></div>
+      <div class="card"><div class="ctitle"><div><h3>Corsa · cadenza e appoggio</h3><p>Media settimanale: passi al minuto e tempo di contatto col suolo. Cadenza più alta e contatto più breve = corsa più economica.</p></div></div><div class="legend" id="rdleg"></div><div class="chart" id="rundyn"></div></div>
+      <div class="card"><div class="ctitle"><div><h3>Nuoto · SWOLF e CSS</h3><p>SWOLF = secondi + bracciate per vasca: più basso è meglio. Il CSS è il tuo passo di soglia.</p></div></div><div class="legend" id="swleg"></div><div class="chart" id="swimdyn"></div><div id="csst" class="d"></div></div>
+    </div>
+  </section>
+
+  <section id="xcomp" hidden>
+    <div><h2>Fatto rispetto al previsto</h2><p class="sub">Sedute completate sul totale del piano, settimana per settimana (settimane con la scheda del coach).</p></div>
+    <div class="card"><div class="legend" id="cmpleg"></div><div class="chart" id="cmp"></div><div id="cmpt" class="d"></div></div>
   </section>
 
   <section>
@@ -351,7 +386,7 @@ function lineChart(host, o){
   tk.forEach(v=>{ if(v<lo||v>hi) return; el("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:css("--grid"),"stroke-width":1},svg);
     const t=el("text",{x:m.l-8,y:y(v)+4,"text-anchor":"end"},svg); t.textContent=(o.yfmt||n0)(v); });
   const nx=Math.min(n, Math.max(2,Math.floor((W-m.l-m.r)/90)));
-  for(let k=0;k<nx;k++){ const i=Math.round(k*(n-1)/Math.max(1,nx-1)); const t=el("text",{x:x(i),y:H-6,"text-anchor":k==0?"start":k==nx-1?"end":"middle"},svg); t.textContent=dlab(L[i]); }
+  for(let k=0;k<nx;k++){ const i=Math.round(k*(n-1)/Math.max(1,nx-1)); const t=el("text",{x:x(i),y:H-6,"text-anchor":k==0?"start":k==nx-1?"end":"middle"},svg); t.textContent=(o.xlab||dlab)(L[i]); }
   if(o.band){ let d="", up=[], dn=[]; L.forEach((_,i)=>{ if(o.band.lo[i]!=null&&o.band.hi[i]!=null){ up.push([x(i),y(o.band.hi[i])]); dn.push([x(i),y(o.band.lo[i])]); } });
     if(up.length){ d="M"+up.map(p=>p.join(",")).join("L")+"L"+dn.reverse().map(p=>p.join(",")).join("L")+"Z"; el("path",{d,fill:css("--band"),stroke:"none"},svg); } }
   o.series.forEach(s=>{
@@ -549,6 +584,67 @@ const _lc=lineChart; lineChart=function(host,o){ if(host.id=="sleep"){ const sc=
   $("foot").textContent=`Dati Garmin Connect · aggiornata il ${D.built} · unità: chilometri.`;
 })();
 
-render();
-let rt; addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(render,150); });
+/* ---------------- indicatori avanzati ---------------- */
+const X=D.extra;
+const durl=s=>s<60? s+"\"": s<3600? (s/60)+"'": (s/3600)+"h"+(s%3600? (s%3600/60)+"'":"");
+const hmsS=s=>{ s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0"); };
+if(X){
+  const tile=(k,v,d,c)=>`<div class="card tile"><div class="k">${k}</div><div class="v">${v}</div>${c||""}<div class="d">${d||""}</div></div>`;
+  if(X.pmc){
+    $("xready").hidden=false; const P=X.pmc_now, R=X.ready;
+    const fcls=P.tsb>5?"good":P.tsb>-10?"good":P.tsb>-30?"warn":"bad", ftx=P.tsb>5?"Fresco":P.tsb>-10?"Equilibrio":P.tsb>-30?"Carico produttivo":"Troppa fatica";
+    $("xtiles").innerHTML=(R?tile("Semaforo di oggi",R.lvl=="good"?"🟢":R.lvl=="warn"?"🟡":"🔴",R.why.join(" · "),chip(R.lvl,R.txt)):"")+
+      tile("Fitness",n0(P.ctl),P.ramp==null?"":`${P.ramp>=0?"+":""}${n1(P.ramp)} punti in 7 giorni`,chip(P.ramp>8?"warn":P.ramp>0?"good":"neutral",P.ramp>8?"Sale troppo in fretta":P.ramp>0?"In crescita":"Stabile o in calo"))+
+      tile("Fatica",n0(P.atl),"Carico medio degli ultimi 7 giorni")+
+      tile("Forma",(P.tsb>0?"+":"")+n0(P.tsb),"Fitness meno fatica",chip(fcls,ftx));
+  }
+  if(X.pred){
+    $("xrace").hidden=false; const p=X.pred, tgt=5.5*3600;
+    $("predsub").innerHTML=`Stima dai tuoi dati di oggi, non dal giorno della gara: da qui ad aprile deve scendere. Nuoto: 1900 m a CSS + 4" (${pace(X.css+4)}/100 m). Bici: 90 km in piano al 78% dell'FTP (${p.p_bike} W su ${X.ftp}), con ${p.kg} kg e la bici in ordine. Corsa: il tuo passo da mezza di oggi (${pace(p.hm)}/km) più il 6% per i 90 km nelle gambe. Cambi: 10'.`;
+    const leg=(k,s,d)=>tile(k,hmsS(s),d);
+    $("pred").innerHTML=leg("Nuoto · 1,9 km",p.swim,`${pace(p.swim/19)}/100 m`)+leg("Bici · 90 km",p.bike,`${n1(p.kmh)} km/h a ${p.p_bike} W`+(p.bike_now?` · con la bici di oggi ${hmsS(p.bike_now)} (${n1(p.kmh_now)} km/h)`:""))+
+      leg("Corsa · 21,1 km",p.run,`${pace(p.run/21.0975)}/km`)+
+      tile("Totale previsto",hmsS(p.tot),`T1 + T2: ${p.t/60}' · obiettivo 5:30:00`+(p.tot_now?` · con la bici di oggi ${hmsS(p.tot_now)}`:""),chip(p.tot<=tgt?"good":"warn",p.tot<=tgt?`Sotto le 5:30 di ${hms(tgt-p.tot)}`:`Mancano ${hms(p.tot-tgt)}`));
+    const f=X.fuel;
+    $("fuelbox").innerHTML=`<div class="grid g3">${tile("Bici",f.bike_g+" g",`${f.gels_bike} gel da 25 g o equivalenti in barrette e borraccia, uno ogni ${Math.round(f.bike_h*60/f.gels_bike)}'`)}${tile("Corsa",f.run_g+" g",`${f.gels_run} gel, uno ogni ${Math.round(f.run_h*60/f.gels_run)}'`)}${tile("Liquidi e sali",f.fluid_l+" l",`circa ${n0(f.sodium)} mg di sodio in tutto (sali nelle borracce)`)}</div>`;
+    const B=X.bricks||[];
+    $("bricks").innerHTML=B.length? `<tbody>`+B.slice().reverse().map(b=>`<tr><td><b>${dlab(b.date)}</b><div class="muted" style="font-size:12px">bici ${b.bike_min}'${b.bike_np?" · NP "+n0(b.bike_np)+" W":""} · corsa ${n1(b.run_km)} km${b.t2?" · cambio "+hms(b.t2):""}</div></td><td style="text-align:right">${pace(b.pace)}/km · ${b.hr||"–"} bpm${b.fresh?`<div style="font-size:12px">da fresco ${pace(b.fresh)} ${chip(b.pace<=b.fresh+5?"good":"warn",b.pace<=b.fresh?"più veloce":(b.pace-b.fresh)+"\" più lento")}</div>`:""}</td></tr>`).join("")+"</tbody>"
+      : `<tbody><tr><td class="muted">Nessun brick registrato: corsa partita entro 20' dalla fine della bici.</td></tr></tbody>`;
+  }
+  $("xsport").hidden=false;
+  if(X.css_hist&&X.css_hist.length) $("csst").innerHTML=`CSS: `+X.css_hist.map(c=>`${dlab(c[0])} ${pace(c[1])}`).join(" → ")+(X.ftp_hist&&X.ftp_hist.length?` · FTP: `+X.ftp_hist.map(c=>`${dlab(c[0])} ${c[1]} W`).join(" → "):"");
+  const DC=(X.dec||[]).slice(-10).reverse();
+  $("dec").innerHTML=DC.length?`<tbody>`+DC.map(d=>`<tr><td>${dlab(d[0])}</td><td><span class="dot" style="background:var(--${d[2]});display:inline-block;margin-right:6px"></span>${d[2]=="run"?"Corsa":"Bici"} ${d[3]}'</td><td style="text-align:right">${chip(d[1]<5?"good":d[1]<8?"warn":"bad",n1(d[1])+"%")}</td></tr>`).join("")+"</tbody>":`<tbody><tr><td class="muted">Servono sedute oltre 40' con il file scaricato.</td></tr></tbody>`;
+  const M=X.mmp; if(M){ const i20=M.dur.indexOf(1200), i5=M.dur.indexOf(300), i60=M.dur.indexOf(3600);
+    $("mmpt").innerHTML=[[i5,"5'"],[i20,"20'"],[i60,"60'"]].filter(([i])=>M.new[i]).map(([i,l])=>`${l}: <b>${M.new[i]} W</b>${M.old[i]?` (prima ${M.old[i]} W, ${M.new[i]>=M.old[i]?"+":""}${M.new[i]-M.old[i]} W)`:""}`).join(" · ")+(M.new[i20]?` · stima FTP dai 20': ${Math.round(M.new[i20]*.95)} W`:""); }
+  if(X.compliance&&X.compliance.length){ $("xcomp").hidden=false; const C=X.compliance, tot=C.reduce((p,c)=>p+c.tot,0), dn=C.reduce((p,c)=>p+c.done,0), last=C[C.length-1];
+    $("cmpt").innerHTML=`In tutto ${dn} sedute su ${tot} (${Math.round(dn/tot*100)}%). Ultima settimana chiusa: ${last.done} su ${last.tot}${last.missed.length?" · saltate: "+last.missed.join(", "):""}.`; }
+}
+function renderX(){
+  if(!X) return;
+  if(X.pmc){ legend("pmcleg",[["--run","Fitness",1],["--bad","Fatica",1],["--accent","Forma",1]]);
+    lineChart($("pmc"),{labels:X.pmc.labels,series:[{name:"Fitness",values:X.pmc.ctl,color:"--run",width:2.5},{name:"Fatica",values:X.pmc.atl,color:"--bad",width:1.5},{name:"Forma",values:X.pmc.tsb,color:"--accent",width:2}],yfmt:v=>n0(v),aria:"Fitness, fatica e forma",height:230});
+    const LS=X.loadsport, k=Math.max(0,LS.labels.length-20), sl=a=>a.slice(k);
+    const sps=["swim","bike","run","gym"].filter(s=>LS[s].some(v=>v>0));
+    legend("lsleg",sps.map(s=>["--"+s,SP[s]]));
+    barChart($("loadsport"),{labels:sl(LS.labels),stacks:sps.map(s=>({name:SP[s],color:"--"+s,values:sl(LS[s])})),xfmt:wkLab,aria:"Carico per sport"});
+    const Z=Wk.zones, kz=Math.max(0,nW-20), zl=WL.slice(kz);
+    const z12=Z.slice(kz).map(r=>r[0]+r[1]), z3=Z.slice(kz).map(r=>r[2]), z45=Z.slice(kz).map(r=>r[3]+r[4]);
+    legend("zleg",[["--swim","Z1-Z2 facile"],["--warn","Z3 medio"],["--bad","Z4-Z5 forte"]]);
+    barChart($("zones"),{labels:zl,stacks:[{name:"Z1-Z2",color:"--swim",values:z12},{name:"Z3",color:"--warn",values:z3},{name:"Z4-Z5",color:"--bad",values:z45}],yfmt:v=>n1(v,0)+"h",tfmt:hm,xfmt:wkLab,aria:"Tempo nelle zone"});
+    const a4=[z12,z3,z45].map(a=>a.slice(-4).reduce((p,c)=>p+c,0)), tt=a4[0]+a4[1]+a4[2];
+    if(tt) $("zchip").innerHTML=chip(a4[0]/tt>=.75?"good":"warn",`Ultime 4 sett.: ${Math.round(a4[0]/tt*100)}% facile`);
+  }
+  const M=X.mmp; if(M&&M.new.some(v=>v)){ legend("mmpleg",[["--ink2","Prima",1],["--bike","Ultime 6 settimane",1]]);
+    lineChart($("mmp"),{labels:M.dur.map(String),series:[{name:"Prima",values:M.old,color:"--ink2",width:2,dash:"6 3"},{name:"Ultime 6 settimane",values:M.new,color:"--bike",width:2.5,dots:true}],yfmt:v=>n0(v),tfmt:v=>n0(v)+" W",xlab:s=>durl(+s),xfmt:s=>"Migliori "+durl(+s),aria:"Curva di potenza"}); }
+  const RD=X.rundyn; if(RD&&RD.labels.length){ legend("rdleg",[["--run","Cadenza (passi/min)",1],["--ink2","Contatto col suolo (ms ÷ 1,5)",1]]);
+    lineChart($("rundyn"),{labels:RD.labels,series:[{name:"Cadenza",values:RD.averageRunningCadenceInStepsPerMinute,color:"--run",dots:true,join:true,fmt:v=>n0(v)+" passi/min"},{name:"Contatto col suolo",values:RD.avgGroundContactTime.map(v=>v==null?null:v/1.5),color:"--ink2",dots:true,join:true,fmt:v=>n0(v*1.5)+" ms"}],yfmt:v=>n0(v),xfmt:wkLab,aria:"Dinamica di corsa",height:190}); }
+  const SW=X.swimdyn; if(SW&&SW.labels.length){ legend("swleg",[["--swim","SWOLF (25 m)",1],["--ink2","Bracciate per vasca",1]]);
+    lineChart($("swimdyn"),{labels:SW.labels,series:[{name:"SWOLF",values:SW.averageSwolf,color:"--swim",dots:true,join:true},{name:"Bracciate per vasca",values:SW.avgStrokes,color:"--ink2",dots:true,join:true}],yfmt:v=>n0(v),tfmt:v=>n1(v),xfmt:wkLab,aria:"Nuoto",height:190}); }
+  const C=X.compliance; if(C&&C.length){ legend("cmpleg",[["--good","Fatte"],["--bad","Saltate"]]);
+    barChart($("cmp"),{labels:C.map(c=>c.start),stacks:[{name:"Fatte",color:"--good",values:C.map(c=>c.done)},{name:"Saltate",color:"--bad",values:C.map(c=>c.tot-c.done)}],xfmt:wkLab,aria:"Sedute fatte",height:180}); }
+}
+
+render(); renderX();
+let rt; addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(()=>{render(); renderX();},150); });
 </script>

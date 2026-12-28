@@ -252,6 +252,7 @@ def main():
     # ---------------------------------------------------- piano del coach
     coach = None
     nutrition = None
+    compliance = []
     runmodel = None
     plan = read_json(os.path.join(DATA, "coach", "plan.json"))
     strength = read_json(os.path.join(DATA, "coach", "strength.json"), {}) or {}
@@ -490,6 +491,12 @@ def main():
             json.dump({d["date"]: [{"sport": x["sport"], "text": x["text"], "slot": x["slot"], "key": x["key"],
                                     "detail": [" ".join(str(v) for v in r if v) if isinstance(r, (list, tuple)) else str(r) for r in (x["detail"] or [])]}
                                    for x in d["sessions"]] for w in out_weeks if w.get("note") != "Settimana del piano Jesolo" for d in w["days"]}, f, ensure_ascii=False, indent=1)
+        for w in out_weeks:  # sedute fatte rispetto al piano, settimana per settimana
+            ss = [x for d in w["days"] for x in d["sessions"] if x["status"] in ("done", "missed")]
+            if ss:
+                compliance.append({"start": w["start"], "done": sum(x["status"] == "done" for x in ss), "tot": len(ss),
+                                   "coach": w.get("note") != "Settimana del piano Jesolo",
+                                   "missed": [x["text"] for x in ss if x["status"] == "missed"][:6]})
         out_weeks = [w for w in out_weeks if monday(today) <= dt.date.fromisoformat(w["start"]) <= monday(today) + dt.timedelta(days=7)]
         # recupero: foam roller, stretching, mobilità, addominali e sauna, che cambiano in base alle sedute e al giorno
         HARD = ("B1", "C2", "C3", "C5")
@@ -711,8 +718,15 @@ def main():
         for k, (lo, hi, desc) in sz["zones"].items():
             swimzones["zones"][k] = {"fast": css + lo if lo > -50 else None, "slow": css + hi, "desc": desc}
 
+    import extras
+    try:
+        extra = extras.compute(acts, A, today, runmodel, compliance)
+        extra["ready"] = extras.readiness(daily)
+    except Exception as e:
+        print("Indicatori avanzati non calcolati:", e)
+        extra = None
     payload = {
-        "swimzones": swimzones,
+        "swimzones": swimzones, "extra": extra,
         "hrpts": hrpts,
         "runmodel": runmodel if plan else None,
         "races": races,
