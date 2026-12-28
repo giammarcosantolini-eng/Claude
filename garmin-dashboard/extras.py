@@ -107,6 +107,39 @@ def _fit_stats(path, bike=True):
     return out
 
 
+def _flat_cda(path, mass):
+    """[CdA mediano, watt medi, km/h medi] nei tratti piani di 60", o None."""
+    if not os.path.exists(path):
+        return None
+    try:
+        import fitdecode
+    except ImportError:
+        return None
+    R = []
+    with fitdecode.FitReader(path) as fr:
+        for m in fr:
+            if isinstance(m, fitdecode.FitDataMessage) and m.name == "record":
+                g = lambda k: m.get_value(k, fallback=None)
+                R.append((g("power"), g("enhanced_speed") or g("speed"), g("enhanced_altitude") or g("altitude"), g("distance")))
+    cd = []
+    for i in range(0, len(R) - 60, 30):
+        w = R[i:i + 60]
+        if any(None in x for x in w) or min(x[1] for x in w) < 4:
+            continue
+        d = w[-1][3] - w[0][3]
+        if d < 200 or abs((w[-1][2] - w[0][2]) / d) >= .005:
+            continue
+        P, v = sum(x[0] for x in w) / 60, d / 59
+        if P < 80:
+            continue
+        cd.append(((0.97 * P / v - 0.0045 * mass * 9.81) / (0.5 * 1.2 * v * v), P, v * 3.6))
+    if len(cd) < 15:
+        return None
+    cd.sort()
+    mid = cd[len(cd) // 2]
+    return [round(mid[0], 2), round(sum(c[1] for c in cd) / len(cd)), round(sum(c[2] for c in cd) / len(cd), 1)]
+
+
 def fit_cache(types):
     cache = _read(CACHE, {}) or {}
     try:
@@ -285,24 +318,37 @@ def compute(raw, A, today, rp=None, compliance=None):
             df = -(crr * m * 9.81 + 1.5 * rho * cda * v * v)
             v -= f / df
         return v
-    # CdA reale dalle ultime uscite su strada (in piano, potenza nota)
+    # CdA reale: tratti in piano di 60" (pendenza sotto 0,5%) dai file delle uscite su strada
     cdas = []
     for a in raw:
-        if a["activityType"]["typeKey"] in ("road_biking", "cycling") and a.get("avgPower") and a.get("averageSpeed") \
-                and (a.get("distance") or 0) > 20000 and (a.get("elevationGain") or 0) / (a["distance"] / 1000) < 5:
-            v, P = a["distance"] / (a.get("movingDuration") or a["duration"]), a["avgPower"]
-            cdas.append((a["startTimeLocal"][:10], (0.97 * P / v - 0.0045 * (kg + 9) * 9.81) / (0.5 * 1.2 * v * v)))
+        if a["activityType"]["typeKey"] not in ("road_biking", "cycling", "gravel_cycling") or (a.get("distance") or 0) < 15000:
+            continue
+        aid = str(a.get("activityId"))
+        st = cache.get(aid, {})
+        if "cda" not in st:
+            st["cda"] = _flat_cda(os.path.join(DATA, "fit", aid + ".fit"), kg + 9)
+            cache[aid] = st
+            with open(CACHE, "w", encoding="utf-8") as fh:
+                json.dump(cache, fh, separators=(",", ":"))
+        if st.get("cda"):
+            cdas.append([a["startTimeLocal"][:10]] + st["cda"])
     cdas.sort()
-    cda_now = round(cdas[-1][1], 2) if cdas else None
-    bike_ok = 90000 / speed(p_bike, 0.33)
-    bike_now = 90000 / speed(p_bike, cda_now) if cda_now and 0.2 < cda_now < 1 else None
+    recent = [c for c in cdas if c[0] >= (today - dt.timedelta(days=120)).isoformat()]
+    cda_best = min((c[1] for c in recent), default=None)  # la bici e la posizione di oggi quando tutto funziona
+    cda_last = cdas[-1] if cdas else None
+    AERO = 0.32  # con le appendici e una posizione da crono
+    cda_now = cda_best if cda_best and 0.25 < cda_best < 0.8 else 0.43
+    bike_ok = 90000 / speed(p_bike, AERO)
+    bike_now = 90000 / speed(p_bike, cda_now)
+    out["cdas"] = cdas[-8:]
     hm = (rp or {}).get("hm") or params.get("run", {}).get("HM") or 255
     run = 21.0975 * hm * 1.06  # corsa dopo 90 km: circa il 6% piu' lenta della mezza
     t = 6 * 60 + 4 * 60
     out["pred"] = {"swim": round(swim), "t": t, "bike": round(bike_ok), "bike_now": round(bike_now) if bike_now else None,
                    "run": round(run), "p_bike": p_bike, "cda": cda_now, "kg": round(kg, 1), "hm": hm,
                    "tot": round(swim + t + bike_ok + run), "tot_now": round(swim + t + bike_now + run) if bike_now else None,
-                   "kmh": round(speed(p_bike, 0.33) * 3.6, 1), "kmh_now": round(speed(p_bike, cda_now) * 3.6, 1) if bike_now else None}
+                   "kmh": round(speed(p_bike, AERO) * 3.6, 1), "kmh_now": round(speed(p_bike, cda_now) * 3.6, 1), "aero": AERO,
+                   "cda_last": cda_last, "p_250": round(0.5 * 1.2 * cda_now * (90000 / 10200) ** 3 / 0.97 + 0.0045 * (kg + 9) * 9.81 * 90000 / 10200 / 0.97)}
 
     # --- alimentazione in gara (dalla previsione)
     bh, rh = bike_ok / 3600, run / 3600

@@ -611,11 +611,11 @@ if(X){
     $("fcbox").innerHTML=tb("run","🏃 Corsa")+tb("bike","🚴 Bici"); }
   if(X.pred){
     $("xrace").hidden=false; const p=X.pred, tgt=5.5*3600;
-    $("predsub").innerHTML=`Stima dai tuoi dati di oggi, non dal giorno della gara: da qui ad aprile deve scendere. Nuoto: 1900 m a CSS + 4" (${pace(X.css+4)}/100 m). Bici: 90 km in piano al 78% dell'FTP (${p.p_bike} W su ${X.ftp}), con ${p.kg} kg e la bici in ordine. Corsa: il tuo passo da mezza di oggi (${pace(p.hm)}/km) più il 6% per i 90 km nelle gambe. Cambi: 10'.`;
+    $("predsub").innerHTML=`Stima dai tuoi dati di oggi, non dal giorno della gara: da qui ad aprile deve scendere. Nuoto: 1900 m a CSS + 4" (${pace(X.css+4)}/100 m). Bici: 90 km in piano al 78% dell'FTP (${p.p_bike} W su ${X.ftp}), con ${p.kg} kg. La resistenza dell'aria (CdA) è misurata nei tratti piani delle tue uscite: con la posizione di oggi per fare 2:50 servono ${p.p_250} W, con le appendici circa 170. Corsa: il tuo passo da mezza di oggi (${pace(p.hm)}/km) più il 6% per i 90 km nelle gambe. Cambi: 10'.`;
     const leg=(k,s,d)=>tile(k,hmsS(s),d);
-    $("pred").innerHTML=leg("Nuoto · 1,9 km",p.swim,`${pace(p.swim/19)}/100 m`)+leg("Bici · 90 km",p.bike,`${n1(p.kmh)} km/h a ${p.p_bike} W`+(p.bike_now?` · con la bici di oggi ${hmsS(p.bike_now)} (${n1(p.kmh_now)} km/h)`:""))+
+    $("pred").innerHTML=leg("Nuoto · 1,9 km",p.swim,`${pace(p.swim/19)}/100 m`)+leg("Bici · 90 km",p.bike_now,`${n1(p.kmh_now)} km/h a ${p.p_bike} W con la tua posizione di oggi (CdA ${n1(p.cda,2)}) · con le appendici ${hmsS(p.bike)} (${n1(p.kmh)} km/h)`)+
       leg("Corsa · 21,1 km",p.run,`${pace(p.run/21.0975)}/km`)+
-      tile("Totale previsto",hmsS(p.tot),`T1 + T2: ${p.t/60}' · obiettivo 5:30:00`+(p.tot_now?` · con la bici di oggi ${hmsS(p.tot_now)}`:""),chip(p.tot<=tgt?"good":"warn",p.tot<=tgt?`Sotto le 5:30 di ${hms(tgt-p.tot)}`:`Mancano ${hms(p.tot-tgt)}`));
+      tile("Totale previsto",hmsS(p.tot_now),`T1 + T2: ${p.t/60}' · con le appendici ${hmsS(p.tot)} · obiettivo 5:30:00`,chip(p.tot_now<=tgt?"good":"warn",p.tot_now<=tgt?`Sotto le 5:30 di ${hms(tgt-p.tot_now)}`:`Mancano ${hms(p.tot_now-tgt)}`));
     const f=X.fuel;
     $("fuelbox").innerHTML=`<div class="grid g3">${tile("Bici",f.bike_g+" g",`${f.gels_bike} gel da 25 g o equivalenti in barrette e borraccia, uno ogni ${Math.round(f.bike_h*60/f.gels_bike)}'`)}${tile("Corsa",f.run_g+" g",`${f.gels_run} gel, uno ogni ${Math.round(f.run_h*60/f.gels_run)}'`)}${tile("Liquidi e sali",f.fluid_l+" l",`circa ${n0(f.sodium)} mg di sodio in tutto (sali nelle borracce)`)}</div>`;
     const B=X.bricks||[];
