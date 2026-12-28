@@ -164,7 +164,7 @@ footer{font-size:12.5px;color:var(--muted)}
     <div class="card"><div class="ctitle"><div><h3>Fitness, fatica e forma</h3><p>Ultimi 6 mesi. La fitness deve salire senza fretta (al massimo 5-7 punti a settimana). La forma sotto −30 per molti giorni è troppo; sopra 0 sei fresco: è dove vuoi essere il giorno della gara.</p></div></div><div class="legend" id="pmcleg"></div><div class="chart" id="pmc"></div></div>
     <div class="grid g2">
       <div class="card"><div class="ctitle"><div><h3>Carico per sport</h3><p>Somma settimanale del carico Garmin, per sport.</p></div></div><div class="legend" id="lsleg"></div><div class="chart" id="loadsport"></div></div>
-      <div class="card"><div class="ctitle"><div><h3>Tempo nelle zone di battito</h3><p>Ore per settimana. Per un 70.3 la gran parte deve stare in Z1-Z2: se cresce troppo la Z3 ti alleni "nel mezzo".</p></div><span id="zchip"></span></div><div class="legend" id="zleg"></div><div class="chart" id="zones"></div></div>
+      <div class="card"><div class="ctitle"><div><h3>Tempo nelle zone di battito</h3><p>Ore per settimana, sulla tua soglia (168 bpm corsa, 170 bici e nuoto), non sulle zone Garmin calcolate dal battito massimo. Facile: corsa sotto 146, bici sotto 148. Per un 70.3 almeno il 75-80% deve essere facile.</p></div><span id="zchip"></span></div><div class="legend" id="zleg"></div><div class="chart" id="zones"></div></div>
     </div>
   </section>
 
@@ -631,10 +631,9 @@ function renderX(){
     const sps=["swim","bike","run","gym"].filter(s=>LS[s].some(v=>v>0));
     legend("lsleg",sps.map(s=>["--"+s,SP[s]]));
     barChart($("loadsport"),{labels:sl(LS.labels),stacks:sps.map(s=>({name:SP[s],color:"--"+s,values:sl(LS[s])})),xfmt:wkLab,aria:"Carico per sport"});
-    const Z=Wk.zones, kz=Math.max(0,nW-20), zl=WL.slice(kz);
-    const z12=Z.slice(kz).map(r=>r[0]+r[1]), z3=Z.slice(kz).map(r=>r[2]), z45=Z.slice(kz).map(r=>r[3]+r[4]);
-    legend("zleg",[["--swim","Z1-Z2 facile"],["--warn","Z3 medio"],["--bad","Z4-Z5 forte"]]);
-    barChart($("zones"),{labels:zl,stacks:[{name:"Z1-Z2",color:"--swim",values:z12},{name:"Z3",color:"--warn",values:z3},{name:"Z4-Z5",color:"--bad",values:z45}],yfmt:v=>n1(v,0)+"h",tfmt:hm,xfmt:wkLab,aria:"Tempo nelle zone"});
+    const Z3=X.zones3, zl=Z3.labels, z12=Z3.easy, z3=Z3.mid, z45=Z3.hard;
+    legend("zleg",[["--swim","Facile (sotto l'87% della soglia)"],["--warn","Medio"],["--bad","Forte (sopra il 97%)"]]);
+    barChart($("zones"),{labels:zl,stacks:[{name:"Facile",color:"--swim",values:z12},{name:"Medio",color:"--warn",values:z3},{name:"Forte",color:"--bad",values:z45}],yfmt:v=>n1(v,0)+"h",tfmt:hm,xfmt:wkLab,aria:"Tempo nelle zone"});
     const a4=[z12,z3,z45].map(a=>a.slice(-4).reduce((p,c)=>p+c,0)), tt=a4[0]+a4[1]+a4[2];
     if(tt) $("zchip").innerHTML=chip(a4[0]/tt>=.75?"good":"warn",`Ultime 4 sett.: ${Math.round(a4[0]/tt*100)}% facile`);
   }

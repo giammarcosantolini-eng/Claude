@@ -95,6 +95,15 @@ def _fit_stats(path, bike=True):
     if d2:
         h = [r[2] for r in recs if r[0] <= d2[0] and r[2]]
         out["k2"] = [round(d2[0]), round(sum(h) / len(h)) if h else None]
+    # tempo in 3 zone sulla soglia (LTHR): facile sotto l'87%, medio fino al 97%, forte sopra
+    lt = 170 if bike else 168
+    z = [0, 0, 0]
+    for h in hr:
+        if h:
+            z[0 if h < .87 * lt else 1 if h < .97 * lt else 2] += 1
+    if sum(z) > 120:
+        out["z3"] = z
+    out["v"] = 2
     return out
 
 
@@ -107,7 +116,7 @@ def fit_cache(types):
     changed = False
     for f in glob.glob(os.path.join(DATA, "fit", "*.fit")):
         aid = os.path.basename(f)[:-4]
-        if aid in cache:
+        if aid in cache and cache[aid].get("v") == 2:
             continue
         t = (types.get(aid) or "")
         try:
@@ -190,6 +199,23 @@ def compute(raw, A, today, rp=None, compliance=None):
             if sp:
                 dec.append([a["startTimeLocal"][:10], st["dec"], sp, round(a["duration"] / 60), (a.get("activityName") or "")[:40]])
     out["dec"] = sorted(dec)
+
+    # tempo nelle 3 zone sulla soglia, per settimana (dove manca il file uso le zone Garmin)
+    zw = {}
+    for a in raw:
+        d = dt.date.fromisoformat(a["startTimeLocal"][:10])
+        m = (d - dt.timedelta(days=d.weekday())).isoformat()
+        st = cache.get(str(a.get("activityId")), {})
+        if st.get("z3"):
+            z = [x / 3600 for x in st["z3"]]
+        else:
+            g = [(a.get("hrTimeInZone_%d" % i) or 0) / 3600 for i in range(1, 6)]
+            z = [g[0] + g[1] + g[2] * .6, g[2] * .4 + g[3] * .7, g[3] * .3 + g[4]]  # Z3 Garmin e' quasi tutta sotto l'87% della soglia
+        w = zw.setdefault(m, [0.0, 0.0, 0.0])
+        for i in range(3):
+            w[i] += z[i]
+    lab = sorted(zw)[-20:]
+    out["zones3"] = {"labels": lab, "easy": [round(zw[m][0], 2) for m in lab], "mid": [round(zw[m][1], 2) for m in lab], "hard": [round(zw[m][2], 2) for m in lab]}
 
     # dinamica di corsa e nuoto, settimanali
     def wavg(keys, cond):
