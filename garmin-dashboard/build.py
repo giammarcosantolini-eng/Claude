@@ -650,7 +650,7 @@ def main():
             e = "%s–%s/km" % (P(rp["easy"][0]), P(rp["easy"][1]))
             if k in ("C1", "C4"):
                 return ["Facile a 140 bpm: dalle tue corse corrisponde a circa %s." % e,
-                        "Se il battito sale sopra 145, rallenta: conta il battito, non il passo."] + \
+                        "Facile vuol dire sotto 143 (la tua fascia): se sale sopra 145, rallenta. Conta il battito, non il passo."] + \
                        (["Allunghi: progressivi, ultimi 20'' veloci ma sciolti (circa %s/km), recupero camminando." % P(rp["p5"] - 15)] if k == "C1" else [])
             if k == "C2":
                 _z = ((read_json(os.path.join(DATA, "coach", "season_params.json"), {}) or {}).get("fc") or {}).get("run", {}).get("medio", [151, 158])
