@@ -137,7 +137,7 @@ def compute(raw, A, today, rp=None, compliance=None):
     tday = today.isoformat()
     ftp = _point(params.get("ftp"), tday) or 200
     css = _point(params.get("css"), tday) or sz.get("css") or 105
-    out = {"ftp": ftp, "css": css}
+    out = {"ftp": ftp, "css": css, "fc": params.get("fc")}
 
     # --- forma: CTL 42 giorni, ATL 7 giorni sul carico Garmin
     if A:

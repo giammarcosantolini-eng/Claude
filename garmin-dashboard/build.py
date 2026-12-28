@@ -653,8 +653,10 @@ def main():
                         "Se il battito sale sopra 145, rallenta: conta il battito, non il passo."] + \
                        (["Allunghi: progressivi, ultimi 20'' veloci ma sciolti (circa %s/km), recupero camminando." % P(rp["p5"] - 15)] if k == "C1" else [])
             if k == "C2":
+                _z = ((read_json(os.path.join(DATA, "coach", "season_params.json"), {}) or {}).get("fc") or {}).get("run", {}).get("medio", [151, 158])
+                MED = "%d-%d" % tuple(_z)
                 return ["Riscaldamento a circa %s." % e,
-                        "8 km medio a 170-175 bpm: oggi circa %s–%s/km (il tuo ritmo da mezza è circa %s)." % (P(rp["hm"] - 10), P(rp["hm"] - 2), P(rp["hm"])),
+                        "8 km medio a %s bpm (la scheda dice 170-175: per te è soglia, tarato sul tuo test dei 10 km): oggi circa %s–%s/km (il tuo ritmo da mezza è circa %s)." % (MED, P(rp["hm"] + 6), P(rp["hm"] + 14), P(rp["hm"])),
                         "Obiettivo Roma-Ostia sotto 1:30: %s/km. Se lo tieni sotto i 175 bpm sei in linea." % P(rp["ghm"])]
             if k == "C3":
                 return ["Riscaldamento a circa %s." % e,

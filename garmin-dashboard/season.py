@@ -243,13 +243,24 @@ def track(d, reps, dist, pace_lo, pace_hi, rec, title="Pista · ripetute", note=
         + ([note] if note else []), km=km, fuel=F_Q_RUN, key=True, alts=["20:30", "06:00"])
 
 
+
+def FC(zone, sport="run"):
+    """Fascia cardiaca dai dati (season_params "fc"), es. '158-164'."""
+    z = ((PARAMS.get("fc") or {}).get(sport) or {}).get(zone)
+    return "%d-%d" % tuple(z) if z else {"medio": "151-158", "mezza": "158-164", "soglia": "164-170"}.get(zone, "")
+
+
+def fc_for(d, pace):
+    """Fascia giusta per un passo: soglia se e' vicino al passo di soglia, altrimenti ritmo mezza."""
+    return "soglia" if pace <= run_p(d)["T"] + 4 else "mezza"
+
 def road_tempo(d, blocks, km_each, pace, rec, start="19:00", title="Corsa · soglia su strada"):
     work = blocks * km_each * pace / 60 + (blocks - 1) * rec / 60
     dur = int(round(15 + work + 8))
     km = round(2.5 + blocks * km_each + 1.5, 1)
     return S("run", title, start, dur, [
         "Riscaldamento: 15' a %s + 4 allunghi" % E(d),
-        "%d x %s km a %s/km (FC 168-175), recupero %d'' corsa lenta" % (blocks, ("%g" % km_each).replace(".", ","), P(pace), rec),
+        "%d x %s km a %s/km (FC %s), recupero %d'' corsa lenta" % (blocks, ("%g" % km_each).replace(".", ","), P(pace), FC(fc_for(d, pace)), rec),
         "Defaticamento: 8' facili"], km=km, fuel=F_Q_RUN, key=True, alts=["06:00", "20:30"])
 
 
@@ -378,7 +389,7 @@ def _track(d, reps, dist, pace_lo, pace_hi, rec, title="", note=""):
 
 def _road_tempo(d, blocks, km_each, pace, rec, start="19:00", title=""):
     return [("Riscaldamento:", SEC), ("15'", ""), ("4 Allunghi", ""),
-            ("%d x %s Km Medio rec %d''" % (blocks, ("%g" % km_each).replace(".", ","), rec), "170-175 FC"), ("Defaticamento", SEC)]
+            ("%d x %s Km Medio rec %d''" % (blocks, ("%g" % km_each).replace(".", ","), rec), FC(fc_for(d, pace)) + " FC"), ("Defaticamento", SEC)]
 
 
 def _bike_z2(d, mins, start="06:15", drills=True):
@@ -419,9 +430,9 @@ def _long_run(d, km, tail=None, start="08:30"):
         import re as _re
         m = _re.search(r"(\d+) km", tail)
         if "1 km" in tail and "x" in tail:
-            rows.append(("di cui " + tail.split(" a ")[0], "165-172 FC"))
+            rows.append(("di cui " + tail.split(" a ")[0], FC("soglia") + " FC"))
         elif m:
-            rows.append(("di cui %s Km Medio" % m.group(1), "165-172 FC"))
+            rows.append(("di cui %s Km Medio" % m.group(1), FC("medio") + " FC"))
     return rows
 
 
