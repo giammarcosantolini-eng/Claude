@@ -346,9 +346,12 @@ $("tests").innerHTML = D.tests.map(t=>{
 
 /* ---------------- ripartizione 5:30 ---------------- */
 (function(){
-  const s=G.split, d=G.dist, N=D.now;
+  const s=G.split, d=G.dist, N=D.now, XP=D.extra&&D.extra.pred;
+  // nuoto: il passo medio di tutte le sedute (tecnica, recuperi, sciolti) non dice nulla sul ritmo gara.
+  // Confronto con quello che tieni oggi su 1900 m: CSS + 4".
+  const swimNow = XP ? XP.swim/19 : N.swim_pace;
   const rows = [
-    {k:"swim", lab:"Nuoto 1,9 km", tgt:s.swim/(d.swim*10), cur:N.swim_pace, unit:"/100 m", fmt:pace, better:"lower", tot:s.swim},
+    {k:"swim", lab:"Nuoto 1,9 km", tgt:s.swim/(d.swim*10), cur:swimNow, unit:"/100 m", fmt:pace, better:"lower", tot:s.swim},
     {k:"bike", lab:"Bici 90 km", tgt:d.bike/(s.bike/3600), cur:N.bike_kmh, unit:"km/h", fmt:v=>n1(v), better:"higher", tot:s.bike},
     {k:"run",  lab:"Corsa 21,1 km", tgt:s.run/d.run, cur:N.run_pace, unit:"/km", fmt:pace, better:"lower", tot:s.run},
   ];
@@ -360,9 +363,9 @@ $("tests").innerHTML = D.tests.map(t=>{
     }
     return `<div class="card tile"><div class="k"><span class="dot" style="background:var(--${r.k})"></span>${r.lab} · ${hms(r.tot)}</div>
       <div class="v">${r.fmt(r.tgt)}<small>${r.unit}</small></div>
-      <div class="d">Ritmo gara. In allenamento: <strong>${r.cur!=null? r.fmt(r.cur)+" "+r.unit : "–"}</strong>${r.k=="bike"?" (uscite su strada > 20 km)":r.k=="swim"?" (solo tempo in acqua)":""}</div>
+      <div class="d">Ritmo gara. In allenamento: <strong>${r.cur!=null? r.fmt(r.cur)+" "+r.unit : "–"}</strong>${r.k=="bike"?" (uscite su strada > 20 km)":r.k=="swim"&&XP?` (ritmo che tieni oggi su 1900 m: CSS ${pace(D.extra.css)} + 4")`:r.k=="swim"?" (solo tempo in acqua)":""}</div>
       ${(D.races||[]).filter(x=>x.legs[r.k]).length? `<div class="d">In gara: ${(D.races||[]).filter(x=>x.legs[r.k]).map(x=>`<strong>${r.fmt(x.legs[r.k])}</strong> ${x.name} (${dlab(x.date)})`).join(" · ")}</div>`:""}${st}</div>`;
-  }).join("") + `<p class="muted" style="grid-column:1/-1;margin:0;font-size:13px">Con ${hms(G.split.t)} di cambi il totale fa ${G.target}. Il ritmo in allenamento è la media di tutte le sedute, lente comprese, contando solo il tempo in movimento (senza pause a bordo vasca o ai semafori). La ripartizione è una mia proposta da rivedere con il coach.</p>`;
+  }).join("") + `<p class="muted" style="grid-column:1/-1;margin:0;font-size:13px">Con ${hms(G.split.t)} di cambi il totale fa ${hms(G.split.swim+G.split.t+G.split.bike+G.split.run)}: ${hms(5.5*3600-(G.split.swim+G.split.t+G.split.bike+G.split.run))} di margine sotto le 5:30. Per corsa e bici il ritmo in allenamento è la media di tutte le sedute, lente comprese, contando solo il tempo in movimento (senza pause a bordo vasca o ai semafori). La ripartizione è una mia proposta da rivedere con il coach.</p>`;
 })();
 
 /* ---------------- motore grafici ---------------- */
