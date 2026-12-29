@@ -654,7 +654,7 @@ def main():
             e = "%s–%s/km" % (P(rp["easy"][0]), P(rp["easy"][1]))
             if k in ("C1", "C4"):
                 return ["Facile a 140 bpm: dalle tue corse corrisponde a circa %s." % e,
-                        "Facile: stai tra 128 e 138, come nella preparazione della maratona; 143 è il tetto da non superare. Conta il battito, non il passo."] + \
+                        "Facile: stai tra 128 e 138, come nella preparazione della maratona; 140 è il tetto (test CONI e dati Garmin). Conta il battito, non il passo."] + \
                        (["Allunghi: progressivi, ultimi 20'' veloci ma sciolti (circa %s/km), recupero camminando." % P(rp["p5"] - 15)] if k == "C1" else [])
             if k == "C2":
                 return ["Riscaldamento a circa %s." % e,
