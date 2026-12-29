@@ -640,7 +640,7 @@ function renderX(){
     legend("lsleg",sps.map(s=>["--"+s,SP[s]]));
     barChart($("loadsport"),{labels:sl(LS.labels),stacks:sps.map(s=>({name:SP[s],color:"--"+s,values:sl(LS[s])})),xfmt:wkLab,aria:"Carico per sport"});
     const Z3=X.zones3, zl=Z3.labels, z12=Z3.easy, z3=Z3.mid, z45=Z3.hard;
-    legend("zleg",[["--swim","Facile (sotto l'87% della soglia)"],["--warn","Medio"],["--bad","Forte (sopra il 97%)"]]);
+    legend("zleg",[["--swim","Facile (corsa fino a 140, bici fino a 135)"],["--warn","Medio"],["--bad","Forte (corsa sopra 158, bici sopra 145)"]]);
     barChart($("zones"),{labels:zl,stacks:[{name:"Facile",color:"--swim",values:z12},{name:"Medio",color:"--warn",values:z3},{name:"Forte",color:"--bad",values:z45}],yfmt:v=>n1(v,0)+"h",tfmt:hm,xfmt:wkLab,aria:"Tempo nelle zone"});
     const a4=[z12,z3,z45].map(a=>a.slice(-4).reduce((p,c)=>p+c,0)), tt=a4[0]+a4[1]+a4[2];
     if(tt) $("zchip").innerHTML=chip(a4[0]/tt>=.75?"good":"warn",`Ultime 4 sett.: ${Math.round(a4[0]/tt*100)}% facile`);

@@ -95,15 +95,15 @@ def _fit_stats(path, bike=True):
     if d2:
         h = [r[2] for r in recs if r[0] <= d2[0] and r[2]]
         out["k2"] = [round(d2[0]), round(sum(h) / len(h)) if h else None]
-    # tempo in 3 zone sulla soglia (LTHR): facile sotto l'87%, medio fino al 97%, forte sopra
-    lt = 170 if bike else 168
+    # tempo in 3 zone (test CONI + dati Garmin): facile fino al fondo, medio, forte (soglia e sopra)
+    f1, f2 = (135, 145) if bike else (140, 158)
     z = [0, 0, 0]
     for h in hr:
         if h:
-            z[0 if h < .87 * lt else 1 if h < .97 * lt else 2] += 1
+            z[0 if h <= f1 else 1 if h <= f2 else 2] += 1
     if sum(z) > 120:
         out["z3"] = z
-    out["v"] = 2
+    out["v"] = 3
     return out
 
 
@@ -149,7 +149,7 @@ def fit_cache(types):
     changed = False
     for f in glob.glob(os.path.join(DATA, "fit", "*.fit")):
         aid = os.path.basename(f)[:-4]
-        if aid in cache and cache[aid].get("v") == 2:
+        if aid in cache and cache[aid].get("v") == 3:
             continue
         t = (types.get(aid) or "")
         try:
