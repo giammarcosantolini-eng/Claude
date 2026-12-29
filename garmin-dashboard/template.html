@@ -234,6 +234,7 @@ footer{font-size:12.5px;color:var(--muted)}
     <div class="grid g3" id="ktiles"></div>
     <div class="card"><div class="ctitle"><div><h3>Calorie consumate</h3><p>Totale giornaliero e media a 7 giorni.</p></div></div><div class="legend" id="kleg"></div><div class="chart" id="kcal"></div>
       <p class="note" id="knote">Le calorie assunte arriveranno qui quando aggiungiamo il piano della nutrizionista.</p></div>
+    <div class="card"><div class="ctitle"><div><h3>Peso</h3><p>Pesate e media delle pesate degli ultimi 14 giorni. Pesati ogni mattina, appena sveglio, dopo il bagno e prima di mangiare.</p></div></div><div class="legend" id="wleg"></div><div class="chart" id="wchart"></div><p class="note" id="wnote"></p></div>
     <div class="card" id="suppcard" hidden><div class="ctitle"><div><h3>Integrazione di ogni giorno</h3><p>Il tuo programma fisso. Quella per le singole sedute è nel piano del coach, giorno per giorno.</p></div></div><div class="supp" id="supp"></div></div>
   </section>
 
@@ -560,6 +561,13 @@ function render(){
   lineChart($("rhr"),{labels:DL,series:[{name:"Battito a riposo",values:Dy.rhr,color:"--bad",width:2}],yfmt:v=>n0(v),tfmt:v=>n0(v)+" bpm",aria:"Battito a riposo"});
   lineChart($("sleep"),{labels:DL,series:[{name:"Ore a notte",values:Dy.sleep,color:"--swim",width:1.5,faint:false},{name:"Media 7 giorni",values:roll(Dy.sleep,7),color:"--accent",width:2.5},{name:"Punteggio",values:Dy.score,color:"--muted",width:0,fmt:v=>n0(v)+"/100"}],yfmt:v=>n1(v,0)+"h",tfmt:hm,aria:"Sonno"});
   lineChart($("kcal"),{labels:DL,series:[{name:"Consumate",values:Dy.kcal,color:"--bike",width:1.5},{name:"Media 7 giorni",values:roll(Dy.kcal,7),color:"--ink2",width:2.5}].concat(planK?[{name:"Piano (stima)",values:Dy.kcal.map(()=>planK),color:"--run",width:2,dash:"6 4"}]:[]),yfmt:v=>n0(v),tfmt:v=>n0(v)+" kcal",aria:"Calorie"});
+}
+{ const kg=Dy.kg, av=kg.map((_,i)=>{ const w=kg.slice(Math.max(0,i-13),i+1).filter(v=>v!=null); return w.length? w.reduce((p,c)=>p+c,0)/w.length : null; });
+  legend("wleg",[["--accent","Pesate",1],["--ink2","Media 14 giorni",1]]);
+  lineChart($("wchart"),{labels:DL,series:[{name:"Pesate",values:kg,color:"--accent",width:1.5,join:true},{name:"Media 14 giorni",values:av,color:"--ink2",width:2.5}],yfmt:v=>n1(v,1),tfmt:v=>n1(v,1)+" kg",aria:"Peso"});
+  const mavg=(p)=>{ const v=DL.map((d,i)=>d.startsWith(p)?kg[i]:null).filter(v=>v!=null); return v.length? [v.reduce((a,b)=>a+b,0)/v.length, v.length] : null; };
+  const ms=[...new Set(DL.map(d=>d.slice(0,7)))].slice(-4).map(p=>[p,mavg(p)]).filter(x=>x[1]);
+  $("wnote").innerHTML="Media del mese: "+ms.map(([p,v])=>`${["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"][+p.slice(5)-1]} ${n1(v[0],1)} kg (${v[1]} pesate)`).join(" · ");
 }
 /* il punteggio del sonno sta su una scala diversa: lo mostro solo nel riquadro al tocco */
 const _lc=lineChart; lineChart=function(host,o){ if(host.id=="sleep"){ const sc=o.series.pop(); _lc(host,o); const tip=host.querySelector(".tip");
