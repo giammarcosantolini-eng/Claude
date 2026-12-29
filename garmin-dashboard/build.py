@@ -653,11 +653,10 @@ def main():
                         "Facile vuol dire sotto 143 (la tua fascia): se sale sopra 145, rallenta. Conta il battito, non il passo."] + \
                        (["Allunghi: progressivi, ultimi 20'' veloci ma sciolti (circa %s/km), recupero camminando." % P(rp["p5"] - 15)] if k == "C1" else [])
             if k == "C2":
-                _z = ((read_json(os.path.join(DATA, "coach", "season_params.json"), {}) or {}).get("fc") or {}).get("run", {}).get("medio", [151, 158])
-                MED = "%d-%d" % tuple(_z)
                 return ["Riscaldamento a circa %s." % e,
-                        "8 km medio a %s bpm (la scheda dice 170-175: per te è soglia, tarato sul tuo test dei 10 km): oggi circa %s–%s/km (il tuo ritmo da mezza è circa %s)." % (MED, P(rp["hm"] + 6), P(rp["hm"] + 14), P(rp["hm"])),
-                        "Obiettivo Roma-Ostia sotto 1:30: %s/km. Se lo tieni sotto i 175 bpm sei in linea." % P(rp["ghm"])]
+                        "8 km medio progressivo a passo costante (indicazione del coach): scegli il passo con cui nei primi 2 km stai a circa 150 bpm (oggi circa %s–%s/km) e tienilo fisso. Il battito salirà da solo: massimo 170-175 alla fine." % (P(rp["hm"] + 18), P(rp["hm"] + 24)),
+                        "Se tocchi 175 prima dell'8° km, rallenta di 5\" al km. Usa il giro automatico ogni km: confrontiamo la salita del battito con le prossime C2.",
+                        "Obiettivo Roma-Ostia sotto 1:30: %s/km." % P(rp["ghm"])]
             if k == "C3":
                 return ["Riscaldamento a circa %s." % e,
                         "Test del coach: 8 x 1000 a 3:30-3:40/km, per vedere se hai quel passo. Dai tuoi dati oggi il ritmo sostenibile è %s–%s/km (miglior km di sempre 3:55)." % (P(rp["p5"] - 8), P(rp["p5"] - 2)),
