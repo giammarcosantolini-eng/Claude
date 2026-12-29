@@ -190,6 +190,10 @@ def main():
         wgt = g(x, "latestWeight", "weight")
         if d and wgt:
             days.setdefault(d, {})["kg"] = round(wgt / 1000, 1)
+    # battito a riposo delle giornate senza la notte (orologio tolto): Garmin lo calcola sul giorno e risulta piu' alto
+    for k, v in days.items():
+        if v.get("rhr") and not v.get("sleep") and k < today.isoformat():
+            v["rhr"] = None
     dkeys = sorted(k for k in days if k <= today.isoformat())
     daily = {"labels": dkeys}
     for f in ("rhr", "kcal", "kact", "sleep", "deep", "rem", "score", "hrv", "hrv7", "hlo", "hhi", "kg", "stress", "bbmax"):
